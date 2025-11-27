@@ -3,6 +3,7 @@
   import FFmpegTool from './components/FFmpegTool.vue'
   import PingPongScoringTool from './components/PingPongScoringTool.vue'
   import SoftwareDownloadLinks from './components/SoftwareDownloadLinks.vue'
+  import HashCalculator from './components/HashCalculator.vue'
   import GrainGradientBackground from './components/GrainGradientBackground.vue'
 
   const currentTool = ref<string | null>(null)
@@ -28,6 +29,13 @@
       description: '常用软件的官方下载链接集合',
       icon: '📦',
       component: SoftwareDownloadLinks
+    },
+    {
+      id: 'hash-calculator',
+      name: 'Hash 计算器',
+      description: '计算文本和文件的哈希值（SHA-1、SHA-256、SHA-384、SHA-512）',
+      icon: '🔐',
+      component: HashCalculator
     }
   ]
 
@@ -69,6 +77,7 @@
           <FFmpegTool v-if="currentTool === 'ffmpeg'" />
           <PingPongScoringTool v-if="currentTool === '乒乓球计分'" />
           <SoftwareDownloadLinks v-if="currentTool === 'software-links'" />
+          <HashCalculator v-if="currentTool === 'hash-calculator'" />
         </div>
       </div>
     </main>

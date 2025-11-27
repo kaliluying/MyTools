@@ -29,5 +29,6 @@ coverage
 
 *.tsbuildinfo
 .kiro/*
+
+
 dist.zip
-dist
