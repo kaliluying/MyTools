@@ -327,115 +327,121 @@
 
 <template>
   <div class="ffmpeg-tool">
-    <div class="tool-description">
-      <h3>视频音频合并工具</h3>
-      <p>使用FFmpeg将视频和音频合并，生成一个新的有声音的视频文件</p>
-      <p><strong>支持格式：</strong>视频(MP4, AVI, MOV等) + 音频(MP3, WAV, AAC等)</p>
-      <p><strong>场景：</strong>通过NDM下载B站、抖音等视频，会有两个文件：视频文件和音频文件（通常文件较小的是音频，后缀改为mp3），使用这个工具可以合并这两个文件，生成一个新的有声音的视频文件</p>
-    </div>
-
-    <!-- 工具界面 -->
-    <div class="tool-interface">
-      <!-- 文件选择区域 -->
+    <!-- 文件选择区域 -->
+    <div class="section file-section">
+      <div class="section-title">选择文件</div>
       <div class="file-selection">
         <div class="file-input-group">
-          <label class="file-label">
-            <input type="file" accept="video/*" @change="handleVideoFile" :disabled="isProcessing">
-            <div class="file-input-display">
-              <div class="file-icon">🎬</div>
-              <div class="file-info">
-                <h4>选择视频文件</h4>
-                <p v-if="videoFile">{{ videoFile.name }}</p>
-                <p v-else>点击选择视频文件</p>
-              </div>
-            </div>
+          <input type="file" id="video-input" accept="video/*" @change="handleVideoFile" :disabled="isProcessing"
+            class="file-input">
+          <label for="video-input" class="file-label">
+            <span class="file-icon">🎬</span>
+            <span v-if="videoFile" class="file-name">{{ videoFile.name }}</span>
+            <span v-else class="file-placeholder">点击选择视频文件</span>
           </label>
         </div>
 
         <div class="file-input-group">
-          <label class="file-label">
-            <input type="file" accept="audio/*" @change="handleAudioFile" :disabled="isProcessing">
-            <div class="file-input-display">
-              <div class="file-icon">🎵</div>
-              <div class="file-info">
-                <h4>选择音频文件</h4>
-                <p v-if="audioFile">{{ audioFile.name }}</p>
-                <p v-else>点击选择音频文件</p>
-              </div>
-            </div>
+          <input type="file" id="audio-input" accept="audio/*" @change="handleAudioFile" :disabled="isProcessing"
+            class="file-input">
+          <label for="audio-input" class="file-label">
+            <span class="file-icon">🎵</span>
+            <span v-if="audioFile" class="file-name">{{ audioFile.name }}</span>
+            <span v-else class="file-placeholder">点击选择音频文件</span>
           </label>
         </div>
       </div>
+    </div>
 
-      <!-- 操作按钮 -->
-      <div class="actions">
-        <button @click="mergeVideoAudio" :disabled="!videoFile || !audioFile || isProcessing || isLoading"
-          class="merge-btn">
-          <span v-if="isProcessing">处理中...</span>
-          <span v-else-if="isLoading">
-            <div class="btn-spinner"></div>
-            {{ status }}
-          </span>
-          <span v-else-if="!isLoaded && !isLoading">FFmpeg初始化失败</span>
-          <span v-else>开始合并</span>
-        </button>
+    <!-- 操作按钮 -->
+    <div class="section action-section">
+      <button @click="mergeVideoAudio" :disabled="!videoFile || !audioFile || isProcessing || isLoading"
+        class="merge-btn">
+        <span v-if="isProcessing">处理中...</span>
+        <span v-else-if="isLoading">
+          <div class="btn-spinner"></div>
+          {{ status }}
+        </span>
+        <span v-else-if="!isLoaded && !isLoading">FFmpeg初始化失败</span>
+        <span v-else>开始合并</span>
+      </button>
 
-        <button @click="reset" :disabled="isProcessing" class="reset-btn">
-          重置
-        </button>
-      </div>
+      <button @click="reset" :disabled="isProcessing" class="reset-btn">
+        重置
+      </button>
+    </div>
 
-      <!-- FFmpeg初始化状态提示 -->
-      <div v-if="isLoading" class="init-status">
-        <div class="init-progress">
-          <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: progress + '%' }"></div>
-          </div>
-          <p class="init-text">{{ status }}</p>
-        </div>
-      </div>
-
-      <!-- 初始化失败提示 -->
-      <div v-if="!isLoading && !isLoaded" class="init-error">
-        <div class="error-icon">⚠️</div>
-        <p>{{ status }}</p>
-        <button @click="initAudioProcessor" class="retry-btn">重新初始化</button>
-      </div>
-
-      <!-- 进度显示 -->
-      <div v-if="isProcessing" class="progress-section">
+    <!-- FFmpeg初始化状态提示 -->
+    <div v-if="isLoading" class="section init-status">
+      <div class="init-progress">
         <div class="progress-bar">
           <div class="progress-fill" :style="{ width: progress + '%' }"></div>
         </div>
-        <p class="progress-text">{{ Math.round(progress) }}% - {{ status }}</p>
+        <p class="init-text">{{ status }}</p>
+      </div>
+    </div>
+
+    <!-- 初始化失败提示 -->
+    <div v-if="!isLoading && !isLoaded" class="section init-error">
+      <div class="error-icon">⚠️</div>
+      <p>{{ status }}</p>
+      <button @click="initAudioProcessor" class="retry-btn">重新初始化</button>
+    </div>
+
+    <!-- 进度显示 -->
+    <div v-if="isProcessing" class="section progress-section">
+      <div class="section-title">处理进度</div>
+      <div class="progress-bar">
+        <div class="progress-fill" :style="{ width: progress + '%' }"></div>
+      </div>
+      <p class="progress-text">{{ Math.round(progress) }}% - {{ status }}</p>
+    </div>
+
+    <!-- 结果区域 -->
+    <div v-if="outputFile" class="section result-section">
+      <div class="result-header">
+        <div class="section-title">处理结果</div>
+      </div>
+      <div class="success-message">
+        <div class="success-icon">{{ outputFile.type.startsWith('video/') ? '🎬' : '🎵' }}</div>
+        <h4>{{ outputFile.type.startsWith('video/') ? '视频生成完成！' : '音频处理完成！' }}</h4>
+        <p v-if="outputFile.type.startsWith('video/')">
+          已成功生成包含新音频的视频文件，可以直接播放和下载
+        </p>
+        <p v-else>
+          已成功处理视频和音频文件，生成了详细的处理结果和合并信息
+        </p>
       </div>
 
-      <!-- 结果区域 -->
-      <div v-if="outputFile" class="result-section">
-        <div class="success-message">
-          <div class="success-icon">{{ outputFile.type.startsWith('video/') ? '🎬' : '🎵' }}</div>
-          <h4>{{ outputFile.type.startsWith('video/') ? '视频生成完成！' : '音频处理完成！' }}</h4>
-          <p v-if="outputFile.type.startsWith('video/')">
-            已成功生成包含新音频的视频文件，可以直接播放和下载
-          </p>
-          <p v-else>
-            已成功处理视频和音频文件，生成了详细的处理结果和合并信息
-          </p>
-        </div>
-
-        <!-- 视频预览 -->
-        <div v-if="outputFile.type.startsWith('video/')" class="video-preview">
-          <h5>视频预览：</h5>
-          <video :src="getVideoPreviewUrl()" controls width="100%" height="300"
-            style="border-radius: 8px; background: #000;">
+      <!-- 视频预览 -->
+      <div v-if="outputFile.type.startsWith('video/')" class="video-preview">
+        <div class="section-title">视频预览</div>
+        <div class="video-wrapper">
+          <video :src="getVideoPreviewUrl()" controls>
             您的浏览器不支持视频播放
           </video>
         </div>
+      </div>
 
-        <div class="result-actions">
-          <button @click="downloadOutput" class="download-btn">
-            {{ outputFile.type.startsWith('video/') ? '下载视频文件' : '下载处理结果' }}
-          </button>
+      <div class="result-actions">
+        <button @click="downloadOutput" class="download-btn">
+          {{ outputFile.type.startsWith('video/') ? '💾 下载视频文件' : '💾 下载处理结果' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- 使用提示 -->
+    <div v-if="!outputFile && !isProcessing" class="section hint-section">
+      <div class="hint-box">
+        <div class="hint-icon">💡</div>
+        <div class="hint-content">
+          <p><strong>使用场景：</strong></p>
+          <ul>
+            <li>通过NDM下载B站、抖音等视频，会有两个文件：视频文件和音频文件</li>
+            <li>通常文件较小的是音频，后缀改为mp3</li>
+            <li>使用这个工具可以合并这两个文件，生成一个新的有声音的视频文件</li>
+          </ul>
+          <p style="margin-top: 0.75rem;"><strong>支持格式：</strong>视频(MP4, AVI, MOV等) + 音频(MP3, WAV, AAC等)</p>
         </div>
       </div>
     </div>
@@ -444,28 +450,142 @@
 
 <style scoped>
   .ffmpeg-tool {
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
-  .tool-description {
-    background: #f8f9fa;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 2rem;
-    border-left: 4px solid #007bff;
+  /* 通用区块样式 */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
 
-  .tool-description h3 {
-    margin: 0 0 1rem 0;
-    color: #333;
-    font-size: 1.3rem;
+  .section-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
   }
 
-  .tool-description p {
-    margin: 0.5rem 0;
-    color: #666;
-    line-height: 1.5;
+  /* 文件选择 */
+  .file-selection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .file-input-group {
+    position: relative;
+  }
+
+  .file-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .file-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: none;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .file-label:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+  }
+
+  .file-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .file-name,
+  .file-placeholder {
+    flex: 1;
+    color: #cbd5e0;
+    font-size: 0.95rem;
+    word-break: break-all;
+  }
+
+  .file-placeholder {
+    color: #718096;
+  }
+
+  /* 操作按钮 */
+  .action-section {
+    align-items: center;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .merge-btn {
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .merge-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+  }
+
+  .merge-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .reset-btn {
+    padding: 1rem 1.5rem;
+    border: none;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e0;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .reset-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .reset-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .btn-spinner {
@@ -476,7 +596,6 @@
     border-top: 2px solid transparent;
     border-radius: 50%;
     animation: spin 1s linear infinite;
-    margin-right: 8px;
   }
 
   @keyframes spin {
@@ -489,26 +608,32 @@
     }
   }
 
+  /* 进度条 */
   .progress-bar {
     width: 100%;
     height: 8px;
-    background: #e9ecef;
+    background: rgba(255, 255, 255, 0.1);
     border-radius: 4px;
     overflow: hidden;
   }
 
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #007bff, #0056b3);
+    background: linear-gradient(90deg, #667eea, #764ba2);
     transition: width 0.3s ease;
+    border-radius: 4px;
   }
 
+  .progress-text {
+    margin: 0.5rem 0 0 0;
+    color: #cbd5e0;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  /* 初始化状态 */
   .init-status {
-    background: #e3f2fd;
-    border: 1px solid #bbdefb;
-    border-radius: 8px;
-    padding: 1rem;
-    margin: 1rem 0;
+    align-items: center;
   }
 
   .init-progress {
@@ -517,217 +642,189 @@
 
   .init-text {
     margin: 0.5rem 0 0 0;
-    color: #1976d2;
+    color: #cbd5e0;
     font-size: 0.9rem;
   }
 
   .init-error {
-    background: #ffebee;
-    border: 1px solid #ffcdd2;
-    border-radius: 8px;
-    padding: 1rem;
-    margin: 1rem 0;
+    align-items: center;
     text-align: center;
+    padding: 1.5rem;
+    background: rgba(245, 101, 101, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(245, 101, 101, 0.2);
   }
 
   .error-icon {
-    font-size: 1.5rem;
+    font-size: 2rem;
     margin-bottom: 0.5rem;
   }
 
   .init-error p {
     margin: 0.5rem 0;
-    color: #c62828;
+    color: #fc8181;
   }
 
   .retry-btn {
-    background: #dc3545;
-    color: white;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1.5rem;
     border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-top: 0.5rem;
+    border-radius: 8px;
+    background: rgba(245, 101, 101, 0.2);
+    color: #fc8181;
     font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
   }
 
   .retry-btn:hover {
-    background: #c82333;
+    background: rgba(245, 101, 101, 0.3);
+    color: #ffffff;
+    transform: translateY(-1px);
   }
 
-  .tool-interface {
+  /* 结果显示 */
+  .result-header {
     display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .file-selection {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-  }
-
-  .file-input-group {
-    position: relative;
-  }
-
-  .file-label {
-    display: block;
-    cursor: pointer;
-  }
-
-  .file-label input[type="file"] {
-    position: absolute;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-  }
-
-  .file-input-display {
-    border: 2px dashed #dee2e6;
-    border-radius: 8px;
-    padding: 2rem;
-    text-align: center;
-    transition: all 0.3s ease;
-    background: white;
-  }
-
-  .file-input-display:hover {
-    border-color: #007bff;
-    background: #f8f9ff;
-  }
-
-  .file-icon {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-  }
-
-  .file-info h4 {
-    margin: 0 0 0.5rem 0;
-    color: #333;
-    font-size: 1.1rem;
-  }
-
-  .file-info p {
-    margin: 0;
-    color: #666;
-    font-size: 0.9rem;
-  }
-
-  .actions {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-  }
-
-  .merge-btn {
-    background: #28a745;
-    color: white;
-    border: none;
-    padding: 0.75rem 2rem;
-    border-radius: 6px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background 0.3s ease;
-  }
-
-  .merge-btn:hover:not(:disabled) {
-    background: #218838;
-  }
-
-  .merge-btn:disabled {
-    background: #6c757d;
-    cursor: not-allowed;
-  }
-
-  .reset-btn {
-    background: #6c757d;
-    color: white;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 6px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background 0.3s ease;
-  }
-
-  .reset-btn:hover:not(:disabled) {
-    background: #5a6268;
-  }
-
-  .progress-section {
-    text-align: center;
-  }
-
-  .progress-text {
-    margin: 0.5rem 0 0 0;
-    color: #666;
-    font-size: 0.9rem;
-  }
-
-  .result-section {
-    background: #d4edda;
-    border: 1px solid #c3e6cb;
-    border-radius: 8px;
-    padding: 1.5rem;
-    text-align: center;
+    justify-content: space-between;
+    align-items: center;
   }
 
   .success-message {
+    text-align: center;
     margin-bottom: 1.5rem;
   }
 
   .success-icon {
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
   }
 
   .success-message h4 {
     margin: 0 0 0.5rem 0;
-    color: #155724;
+    color: #e2e8f0;
+    font-size: 1.2rem;
+    font-weight: 600;
   }
 
   .success-message p {
     margin: 0;
-    color: #155724;
+    color: #cbd5e0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* 视频预览 */
+  .video-preview {
+    margin-top: 1rem;
+  }
+
+  .video-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 0.5rem;
+  }
+
+  .video-wrapper video {
+    max-width: 100%;
+    max-height: 500px;
+    border-radius: 8px;
+    background: #000;
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
   }
 
   .download-btn {
-    background: #007bff;
-    color: white;
+    padding: 0.875rem 1.75rem;
     border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 6px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
     font-size: 1rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: background 0.3s ease;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .download-btn:hover {
-    background: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
   }
 
-  .video-preview {
-    margin: 1.5rem 0;
+  /* 提示框 */
+  .hint-section {
+    margin-top: 1rem;
+  }
+
+  .hint-box {
+    display: flex;
+    gap: 0.75rem;
     padding: 1rem;
-    background: #f8f9fa;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  .video-preview h5 {
-    margin: 0 0 1rem 0;
-    color: #333;
-    font-size: 1.1rem;
+  .hint-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
   }
 
+  .hint-content {
+    flex: 1;
+    color: #cbd5e0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .hint-content p {
+    margin: 0 0 0.5rem 0;
+    color: #e2e8f0;
+  }
+
+  .hint-content ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .hint-content li {
+    margin: 0.375rem 0;
+  }
+
+  /* 响应式设计 */
   @media (max-width: 768px) {
+    .ffmpeg-tool {
+      gap: 1.25rem;
+    }
+
     .file-selection {
       grid-template-columns: 1fr;
     }
 
-    .actions {
+    .action-section {
+      flex-direction: column;
+    }
+
+    .merge-btn,
+    .reset-btn {
+      width: 100%;
+    }
+
+    .hint-box {
       flex-direction: column;
     }
   }

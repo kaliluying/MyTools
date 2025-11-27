@@ -4,6 +4,7 @@
   import PingPongScoringTool from './components/PingPongScoringTool.vue'
   import SoftwareDownloadLinks from './components/SoftwareDownloadLinks.vue'
   import HashCalculator from './components/HashCalculator.vue'
+  import QRCodeTool from './components/QRCodeTool.vue'
   import GrainGradientBackground from './components/GrainGradientBackground.vue'
 
   const currentTool = ref<string | null>(null)
@@ -36,6 +37,13 @@
       description: '计算文本和文件的哈希值（SHA-1、SHA-256、SHA-384、SHA-512）',
       icon: '🔐',
       component: HashCalculator
+    },
+    {
+      id: 'qrcode',
+      name: '二维码工具',
+      description: '生成和解析二维码，支持文本、链接、手机号等多种内容',
+      icon: '📱',
+      component: QRCodeTool
     }
   ]
 
@@ -78,6 +86,7 @@
           <PingPongScoringTool v-if="currentTool === '乒乓球计分'" />
           <SoftwareDownloadLinks v-if="currentTool === 'software-links'" />
           <HashCalculator v-if="currentTool === 'hash-calculator'" />
+          <QRCodeTool v-if="currentTool === 'qrcode'" />
         </div>
       </div>
     </main>
