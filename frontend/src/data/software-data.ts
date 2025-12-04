@@ -1,4 +1,5 @@
 import type { SoftwareItem, SoftwareCategory } from '@/types/software'
+import { getCategories, getSoftwareList, checkApiHealth } from '@/api/software'
 
 // 一次性导入所有图标（eager: true 表示立即加载）
 const icons = import.meta.glob('@/assets/icons/*.{png,jpg,jpeg,svg,webp}', {
@@ -12,7 +13,8 @@ const getIcon = (filename: string): string => {
   return (icons[path] as string) || ''
 }
 
-export const categories: SoftwareCategory[] = [
+// 静态分类数据（作为fallback）
+export const staticCategories: SoftwareCategory[] = [
   { id: 'all', name: '全部', icon: '📦' },
   { id: 'dev', name: '开发工具', icon: '💻' },
   { id: 'office', name: '办公软件', icon: '📄' },
@@ -22,7 +24,11 @@ export const categories: SoftwareCategory[] = [
   { id: 'design', name: '设计工具', icon: '🎨' },
 ]
 
-export const softwareList: SoftwareItem[] = [
+// 导出静态分类（向后兼容）
+export const categories = staticCategories
+
+// 静态软件列表数据（作为fallback）
+export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'vscode',
     name: 'Visual Studio Code',
@@ -309,3 +315,102 @@ export const softwareList: SoftwareItem[] = [
     ],
   },
 ]
+
+// 导出静态软件列表（向后兼容）
+export const softwareList = staticSoftwareList
+
+// 动态获取数据的函数
+let apiAvailable: boolean | null = null
+let categoriesCache: SoftwareCategory[] | null = null
+let softwareListCache: SoftwareItem[] | null = null
+
+// 初始化：检查API可用性并加载数据
+export async function initializeSoftwareData(): Promise<void> {
+  try {
+    // 检查API是否可用
+    if (apiAvailable === null) {
+      apiAvailable = await checkApiHealth()
+    }
+
+    if (apiAvailable) {
+      // 从API获取数据
+      const [apiCategories, apiSoftware] = await Promise.all([
+        getCategories(),
+        getSoftwareList(),
+      ])
+
+      if (apiCategories.length > 0) {
+        // 添加"全部"分类
+        categoriesCache = [{ id: 'all', name: '全部', icon: '📦' }, ...apiCategories]
+      }
+
+      if (apiSoftware.length > 0) {
+        softwareListCache = apiSoftware
+      }
+    }
+  } catch (error) {
+    console.warn('Failed to load data from API, using static data:', error)
+    apiAvailable = false
+  }
+}
+
+// 获取分类列表（优先使用API数据）
+export async function getCategoriesData(): Promise<SoftwareCategory[]> {
+  if (categoriesCache === null) {
+    await initializeSoftwareData()
+  }
+  return categoriesCache && categoriesCache.length > 0 ? categoriesCache : staticCategories
+}
+
+// 获取软件列表（优先使用API数据）
+export async function getSoftwareListData(params?: {
+  category?: string
+  search?: string
+}): Promise<SoftwareItem[]> {
+  if (softwareListCache === null || apiAvailable) {
+    // 如果API可用，每次都尝试获取最新数据
+    if (apiAvailable) {
+      try {
+        const apiData = await getSoftwareList(params)
+        if (apiData.length > 0) {
+          return apiData
+        }
+      } catch (error) {
+        console.warn('Failed to fetch from API, using cached data:', error)
+      }
+    }
+
+    // 初始化缓存
+    if (softwareListCache === null) {
+      await initializeSoftwareData()
+    }
+  }
+
+  // 使用缓存数据或静态数据
+  let data = softwareListCache && softwareListCache.length > 0 ? softwareListCache : staticSoftwareList
+
+  // 如果使用静态数据，需要手动过滤
+  if (!apiAvailable && params) {
+    if (params.category && params.category !== 'all') {
+      data = data.filter((item) => item.category.includes(params.category!))
+    }
+    if (params.search) {
+      const query = params.search.toLowerCase()
+      data = data.filter(
+        (item) =>
+          item.name.toLowerCase().includes(query) ||
+          item.description.toLowerCase().includes(query)
+      )
+    }
+  }
+
+  return data
+}
+
+// 刷新数据
+export async function refreshSoftwareData(): Promise<void> {
+  categoriesCache = null
+  softwareListCache = null
+  apiAvailable = null
+  await initializeSoftwareData()
+}

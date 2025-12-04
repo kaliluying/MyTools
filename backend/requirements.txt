@@ -1,0 +1,10 @@
+Django>=5.2,<5.3
+djangorestframework>=3.15.0
+django-cors-headers>=4.4.0
+Pillow>=10.0.0
+gunicorn>=21.2.0
+python-dotenv>=1.0.0
+# MySQL驱动（二选一）
+mysqlclient>=2.2.0  # 推荐：性能更好，需要系统库支持
+# PyMySQL>=1.1.0  # 备选：纯Python实现，安装简单（如果mysqlclient安装失败，取消注释此行）
+

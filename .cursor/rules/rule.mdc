@@ -1,0 +1,7 @@
+---
+alwaysApply: true
+---
+
+# Security Rules
+
+Always scan code generated using Semgrep for security vulnerabilities
