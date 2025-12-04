@@ -1,12 +1,13 @@
-# MyTools
+# MyTools Frontend
 
-一个实用的在线工具集合，包含视频音频合并、Hash计算器、二维码工具、软件下载链接管理等功能。
+MyTools 项目的前端应用，使用 Vue 3 + TypeScript + Vite 构建。
 
-## 项目结构
+## 技术栈
 
-- **前端**：Vue 3 + TypeScript + Vite
-- **后端**：Django + Django REST Framework
-- **部署**：支持宝塔面板部署，前后端分离架构
+- **Vue 3** - 渐进式JavaScript框架
+- **TypeScript** - 类型安全的JavaScript超集
+- **Vite** - 下一代前端构建工具
+- **Vue Router** - 官方路由管理器
 
 ## 功能特性
 
@@ -40,6 +41,8 @@ npm install
 npm run dev
 ```
 
+前端应用将在 `http://localhost:5173` 运行。
+
 ### Type-Check, Compile and Minify for Production
 
 ```sh
@@ -52,52 +55,7 @@ npm run build
 npm run lint
 ```
 
-## 后端开发
-
-### 设置后端环境
-
-```bash
-cd backend
-pip install -r requirements.txt
-cp .env.example .env
-# 编辑 .env 文件，设置 SECRET_KEY 等配置
-```
-
-### 初始化数据库
-
-```bash
-python manage.py migrate
-python manage.py import_software_data
-python manage.py createsuperuser
-```
-
-### 运行后端开发服务器
-
-```bash
-python manage.py runserver
-```
-
-后端API将在 `http://localhost:8000` 运行。
-
-### Django Admin
-
-访问 `http://localhost:8000/admin/` 使用超级用户登录，可以管理软件数据。
-
-## 部署
-
-详细的部署指南请参考 [DEPLOYMENT.md](./DEPLOYMENT.md)
-
-### 快速部署步骤
-
-1. **构建前端**：`npm run build`
-2. **上传前端**：将 `dist/` 目录上传到宝塔静态网站
-3. **部署后端**：在宝塔Python项目管理器中配置Django项目
-4. **配置Nginx**：设置反向代理，将 `/api/` 路径代理到Django
-5. **初始化数据**：运行 `python manage.py import_software_data`
-
 ## 环境变量配置
-
-### 前端
 
 创建 `.env` 文件（可选）：
 
@@ -105,20 +63,31 @@ python manage.py runserver
 VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
-### 后端
+## 项目结构
 
-创建 `backend/.env` 文件：
-
-```env
-SECRET_KEY=your-secret-key
-DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1
+```
+frontend/
+├── src/
+│   ├── components/     # Vue组件
+│   ├── api/            # API接口封装
+│   ├── types/          # TypeScript类型定义
+│   ├── assets/         # 静态资源
+│   ├── stores/         # 状态管理
+│   └── styles/         # 样式文件
+├── public/             # 公共静态资源
+└── package.json        # 项目依赖配置
 ```
 
-## API文档
+## 开发说明
 
-- `GET /api/software/` - 获取软件列表
-- `GET /api/software/{id}/` - 获取软件详情
-- `GET /api/categories/` - 获取分类列表
+### 组件开发
 
-更多API文档请参考 [backend/README.md](./backend/README.md)
+所有工具组件位于 `src/components/` 目录下，每个工具都是独立的Vue组件。
+
+### API调用
+
+API接口封装在 `src/api/` 目录下，使用TypeScript类型定义确保类型安全。
+
+### 类型定义
+
+TypeScript类型定义位于 `src/types/` 目录下，为API响应和组件props提供类型支持。

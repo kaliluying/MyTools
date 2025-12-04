@@ -58,8 +58,6 @@ DB_PORT=3306
 CREATE DATABASE mytools CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-或者使用宝塔面板创建数据库。
-
 ### 4. 安装MySQL客户端库
 
 **Windows系统**：
@@ -101,13 +99,13 @@ import pymysql
 pymysql.install_as_MySQLdb()
 ```
 
-### 5. 数据库迁移
+### 4. 数据库迁移
 
 ```bash
 python manage.py migrate
 ```
 
-### 6. 导入初始数据
+### 5. 导入初始数据
 
 ```bash
 python manage.py import_software_data
@@ -119,13 +117,13 @@ python manage.py import_software_data
 python manage.py import_software_data --clear
 ```
 
-### 7. 创建超级用户（用于访问Django Admin）
+### 6. 创建超级用户（用于访问Django Admin）
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 8. 运行开发服务器
+### 7. 运行开发服务器
 
 ```bash
 python manage.py runserver
@@ -159,34 +157,6 @@ API将在 `http://localhost:8000` 运行。
 - 管理软件分类
 - 管理软件项目
 - 管理软件下载链接
-
-## 生产环境部署
-
-### 使用Gunicorn
-
-```bash
-gunicorn mytools_api.wsgi:application --bind 0.0.0.0:8000
-```
-
-### 使用宝塔面板
-
-1. 在宝塔面板中创建Python项目
-2. 配置虚拟环境
-3. 安装依赖：`pip install -r requirements.txt`
-4. 配置数据库（MySQL）
-5. 运行迁移：`python manage.py migrate`
-6. 导入数据：`python manage.py import_software_data`
-7. 配置Nginx反向代理到 `/api/` 路径
-
-### 环境变量配置
-
-在生产环境中，确保设置：
-
-```env
-DEBUG=False
-SECRET_KEY=your-production-secret-key
-ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
-```
 
 ## 数据库配置
 
