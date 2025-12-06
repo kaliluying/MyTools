@@ -5,6 +5,7 @@
   import SoftwareDownloadLinks from './components/SoftwareDownloadLinks.vue'
   import HashCalculator from './components/HashCalculator.vue'
   import QRCodeTool from './components/QRCodeTool.vue'
+  import RetirementCalculator from './components/RetirementCalculator.vue'
   import GrainGradientBackground from './components/GrainGradientBackground.vue'
 
   const currentTool = ref<string | null>(null)
@@ -44,6 +45,13 @@
       description: '生成和解析二维码，支持文本、链接、手机号等多种内容',
       icon: '📱',
       component: QRCodeTool
+    },
+    {
+      id: 'retirement-calculator',
+      name: '退休计算器',
+      description: 'FIRE退休计算器，计算退休所需资金和达到目标所需时间',
+      icon: '💰',
+      component: RetirementCalculator
     }
   ]
 
@@ -87,6 +95,7 @@
           <SoftwareDownloadLinks v-if="currentTool === 'software-links'" />
           <HashCalculator v-if="currentTool === 'hash-calculator'" />
           <QRCodeTool v-if="currentTool === 'qrcode'" />
+          <RetirementCalculator v-if="currentTool === 'retirement-calculator'" />
         </div>
       </div>
     </main>

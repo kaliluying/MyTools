@@ -28,6 +28,7 @@ ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 # Application definition
 
 INSTALLED_APPS = [
+    'simpleui',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -55,7 +56,7 @@ ROOT_URLCONF = 'mytools_api.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -178,4 +179,23 @@ if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = True
 
 CORS_ALLOW_CREDENTIALS = True
+
+
+# SimpleUI配置
+# 使用context7主题（SimpleUI内置主题之一）
+# 可选主题: admin.lte.css, element.css, ant.design.css, layui.css, xadmin.css, eui.css, context7.css 等
+SIMPLEUI_DEFAULT_THEME = 'context7.css'
+
+# 隐藏右侧SimpleUI广告链接和使用分析
+SIMPLEUI_HOME_INFO = False 
+SIMPLEUI_ANALYSIS = False 
+
+# 隐藏首页的快捷操作和最近动作
+SIMPLEUI_HOME_QUICK = False 
+SIMPLEUI_HOME_ACTION = False
+
+# 自定义首页
+SIMPLEUI_HOME_PAGE = '/admin/home/'
+SIMPLEUI_HOME_TITLE = '管理后台'
+SIMPLEUI_HOME_ICON = 'fa fa-home'
 
