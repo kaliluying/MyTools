@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { ref, computed, reactive } from 'vue'
+  import html2canvas from 'html2canvas'
 
   // 6个支出类别（单位：元）
   const expenses = reactive({
@@ -7,8 +8,9 @@
     food: 0,    // 餐饮生鲜
     daily: 0,   // 日常消耗
     medical: 0, // 医保看病
-    transport: 0, // 交通快递
-    electronic: 0 // 电子女友
+    transport: 0, // 通讯快递
+    electronic: 0, // 电子游戏
+    subscription: 0 // 会员订阅
   })
 
   // 年平均回报率（0-100%）
@@ -21,7 +23,7 @@
 
   // 计算年平均支出（单位：元）
   const annualExpense = computed(() => {
-    return expenses.housing + expenses.food + expenses.daily + expenses.medical + expenses.transport + expenses.electronic
+    return expenses.housing + expenses.food + expenses.daily + expenses.medical + expenses.transport + expenses.electronic + expenses.subscription
   })
 
   // FIRE退休所需金额（单位：元）= 年平均支出的25倍
@@ -292,154 +294,278 @@
       }, 0)
     }
   }
+
+  // 导出图片功能
+  const calculatorRef = ref<HTMLElement | null>(null)
+
+  const exportToImage = async () => {
+    if (!calculatorRef.value) return
+
+    try {
+      // 临时给 body 加上一个深色背景，以防 html2canvas 捕捉到透明背景
+      // 但我们更倾向于直接设置 html2canvas 的 backgroundColor
+
+      const canvas = await html2canvas(calculatorRef.value, {
+        backgroundColor: '#1a1b26', // 使用深色背景，匹配当前主题
+        scale: 2, // 提高清晰度
+        useCORS: true,
+        logging: false,
+        allowTaint: true,
+        ignoreElements: (element) => element.classList.contains('no-export') // 忽略不需要导出的元素
+      })
+
+      const link = document.createElement('a')
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
+      link.download = `FIRE-Plan-${timestamp}.png`
+      link.href = canvas.toDataURL('image/png')
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    } catch (error) {
+      console.error('导出图片失败:', error)
+      alert('导出图片失败，请稍后重试')
+    }
+  }
 </script>
 
 <template>
-  <div class="retirement-calculator">
-    <!-- 第一部分：年平均支出 -->
-    <div class="section expense-section">
-      <div class="section-title">年平均支出</div>
-      <div class="expense-grid">
-        <div class="expense-item">
-          <label class="expense-label">住房固定</label>
-          <div class="slider-wrapper">
-            <input type="range" v-model.number="expenses.housing" min="0" max="100000" step="100" class="slider" />
-            <input type="number" :value="expenses.housing" @input="handleExpenseInputRealTime($event, 'housing')"
-              @blur="handleExpenseInput($event, 'housing')" min="0" max="100000" step="100" class="expense-input" />
-            <span class="expense-unit">元</span>
-          </div>
-        </div>
-        <div class="expense-item">
-          <label class="expense-label">餐饮生鲜</label>
-          <div class="slider-wrapper">
-            <input type="range" v-model.number="expenses.food" min="0" max="100000" step="100" class="slider" />
-            <input type="number" :value="expenses.food" @input="handleExpenseInputRealTime($event, 'food')"
-              @blur="handleExpenseInput($event, 'food')" min="0" max="100000" step="100" class="expense-input" />
-            <span class="expense-unit">元</span>
-          </div>
-        </div>
-        <div class="expense-item">
-          <label class="expense-label">日常消耗</label>
-          <div class="slider-wrapper">
-            <input type="range" v-model.number="expenses.daily" min="0" max="100000" step="100" class="slider" />
-            <input type="number" :value="expenses.daily" @input="handleExpenseInputRealTime($event, 'daily')"
-              @blur="handleExpenseInput($event, 'daily')" min="0" max="100000" step="100" class="expense-input" />
-            <span class="expense-unit">元</span>
-          </div>
-        </div>
-        <div class="expense-item">
-          <label class="expense-label">医保看病</label>
-          <div class="slider-wrapper">
-            <input type="range" v-model.number="expenses.medical" min="0" max="100000" step="100" class="slider" />
-            <input type="number" :value="expenses.medical" @input="handleExpenseInputRealTime($event, 'medical')"
-              @blur="handleExpenseInput($event, 'medical')" min="0" max="100000" step="100" class="expense-input" />
-            <span class="expense-unit">元</span>
-          </div>
-        </div>
-        <div class="expense-item">
-          <label class="expense-label">交通快递</label>
-          <div class="slider-wrapper">
-            <input type="range" v-model.number="expenses.transport" min="0" max="100000" step="100" class="slider" />
-            <input type="number" :value="expenses.transport" @input="handleExpenseInputRealTime($event, 'transport')"
-              @blur="handleExpenseInput($event, 'transport')" min="0" max="100000" step="100" class="expense-input" />
-            <span class="expense-unit">元</span>
-          </div>
-        </div>
-        <div class="expense-item">
-          <label class="expense-label">电子女友</label>
-          <div class="slider-wrapper">
-            <input type="range" v-model.number="expenses.electronic" min="0" max="100000" step="100" class="slider" />
-            <input type="number" :value="expenses.electronic" @input="handleExpenseInputRealTime($event, 'electronic')"
-              @blur="handleExpenseInput($event, 'electronic')" min="0" max="100000" step="100" class="expense-input" />
-            <span class="expense-unit">元</span>
-          </div>
-        </div>
-      </div>
-      <div class="total-expense">
-        <span class="total-label">总计：</span>
-        <span class="total-value">{{ formatLargeNumber(annualExpense) }}</span>
-      </div>
+  <div class="retirement-calculator-container">
+    <div class="header-actions">
+      <button @click="exportToImage" class="export-btn no-export">
+        <span class="icon">📷</span> 保存为图片
+      </button>
     </div>
 
-    <!-- 第二部分：FIRE退休所需金额 -->
-    <div class="section fire-section">
-      <div class="section-title">FIRE退休所需金额</div>
-      <div class="fire-amount-display">
-        <span class="fire-label">退休所需总资金 = 年平均支出 × 25</span>
-        <span class="fire-value">{{ formatLargeNumber(fireAmount) }}</span>
-      </div>
-    </div>
-
-    <!-- 第三部分：回报率和提取率 -->
-    <div class="section rate-section">
-      <div class="section-title">退休资金管理</div>
-
-      <div class="rate-item">
-        <label class="rate-label">年平均回报率</label>
-        <div class="slider-wrapper">
-          <input type="range" v-model.number="returnRate" min="0" max="100" step="0.1" class="slider" />
-          <input type="number" :value="returnRate" @input="handleRateInputRealTime($event, 'return')"
-            @blur="handleRateInput($event, 'return')" min="0" max="100" step="0.1" class="expense-input" />
-          <span class="expense-unit">%</span>
-        </div>
-        <div class="rate-result">
-          对应数值：{{ formatLargeNumber(returnAmount) }}
-        </div>
+    <div class="retirement-calculator" ref="calculatorRef">
+      <!-- 标题 -->
+      <div class="calculator-header">
+        <h1>我的 FIRE 退休计划</h1>
+        <div class="date-tag">{{ new Date().toLocaleDateString() }}</div>
       </div>
 
-      <div class="rate-item">
-        <label class="rate-label">年平均提取率</label>
-        <div class="slider-wrapper">
-          <input type="range" v-model.number="withdrawalRate" min="0" max="100" step="0.1" class="slider" />
-          <input type="number" :value="withdrawalRate" @input="handleRateInputRealTime($event, 'withdrawal')"
-            @blur="handleRateInput($event, 'withdrawal')" min="0" max="100" step="0.1" class="expense-input" />
-          <span class="expense-unit">%</span>
+      <!-- 第一部分：年平均支出 -->
+      <div class="section expense-section">
+        <div class="section-title">年平均支出</div>
+        <div class="expense-grid">
+          <div class="expense-item">
+            <label class="expense-label">住房固定</label>
+            <div class="slider-wrapper">
+              <input type="range" v-model.number="expenses.housing" min="0" max="100000" step="100" class="slider" />
+              <input type="number" :value="expenses.housing" @input="handleExpenseInputRealTime($event, 'housing')"
+                @blur="handleExpenseInput($event, 'housing')" min="0" max="100000" step="100" class="expense-input" />
+              <span class="expense-unit">元</span>
+            </div>
+          </div>
+          <div class="expense-item">
+            <label class="expense-label">餐饮生鲜</label>
+            <div class="slider-wrapper">
+              <input type="range" v-model.number="expenses.food" min="0" max="100000" step="100" class="slider" />
+              <input type="number" :value="expenses.food" @input="handleExpenseInputRealTime($event, 'food')"
+                @blur="handleExpenseInput($event, 'food')" min="0" max="100000" step="100" class="expense-input" />
+              <span class="expense-unit">元</span>
+            </div>
+          </div>
+          <div class="expense-item">
+            <label class="expense-label">日常消耗</label>
+            <div class="slider-wrapper">
+              <input type="range" v-model.number="expenses.daily" min="0" max="100000" step="100" class="slider" />
+              <input type="number" :value="expenses.daily" @input="handleExpenseInputRealTime($event, 'daily')"
+                @blur="handleExpenseInput($event, 'daily')" min="0" max="100000" step="100" class="expense-input" />
+              <span class="expense-unit">元</span>
+            </div>
+          </div>
+          <div class="expense-item">
+            <label class="expense-label">医保看病</label>
+            <div class="slider-wrapper">
+              <input type="range" v-model.number="expenses.medical" min="0" max="100000" step="100" class="slider" />
+              <input type="number" :value="expenses.medical" @input="handleExpenseInputRealTime($event, 'medical')"
+                @blur="handleExpenseInput($event, 'medical')" min="0" max="100000" step="100" class="expense-input" />
+              <span class="expense-unit">元</span>
+            </div>
+          </div>
+          <div class="expense-item">
+            <label class="expense-label">通讯快递</label>
+            <div class="slider-wrapper">
+              <input type="range" v-model.number="expenses.transport" min="0" max="100000" step="100" class="slider" />
+              <input type="number" :value="expenses.transport" @input="handleExpenseInputRealTime($event, 'transport')"
+                @blur="handleExpenseInput($event, 'transport')" min="0" max="100000" step="100" class="expense-input" />
+              <span class="expense-unit">元</span>
+            </div>
+          </div>
+          <div class="expense-item">
+            <label class="expense-label">电子游戏</label>
+            <div class="slider-wrapper">
+              <input type="range" v-model.number="expenses.electronic" min="0" max="100000" step="100" class="slider" />
+              <input type="number" :value="expenses.electronic"
+                @input="handleExpenseInputRealTime($event, 'electronic')"
+                @blur="handleExpenseInput($event, 'electronic')" min="0" max="100000" step="100"
+                class="expense-input" />
+              <span class="expense-unit">元</span>
+            </div>
+          </div>
+          <div class="expense-item">
+            <label class="expense-label">会员订阅</label>
+            <div class="slider-wrapper">
+              <input type="range" v-model.number="expenses.subscription" min="0" max="100000" step="100"
+                class="slider" />
+              <input type="number" :value="expenses.subscription"
+                @input="handleExpenseInputRealTime($event, 'subscription')"
+                @blur="handleExpenseInput($event, 'subscription')" min="0" max="100000" step="100"
+                class="expense-input" />
+              <span class="expense-unit">元</span>
+            </div>
+          </div>
         </div>
-        <div class="rate-result">
-          对应数值：{{ formatLargeNumber(withdrawalAmount) }}
+        <div class="total-expense">
+          <span class="total-label">总计：</span>
+          <span class="total-value">{{ formatLargeNumber(annualExpense) }}</span>
         </div>
       </div>
 
-      <div class="years-result">
-        <span class="years-label">退休资金可维持年限：</span>
-        <span class="years-value">
-          {{ yearsToSpend === Infinity ? '永久' : `${formatNumber(yearsToSpend)} 年` }}
-        </span>
-      </div>
-    </div>
-
-    <!-- 第四部分：计算存多久能达到退休所需总资金 -->
-    <div class="section savings-section">
-      <div class="section-title">达到退休目标所需时间</div>
-
-      <div class="income-item">
-        <label class="income-label">年平均收入</label>
-        <div class="slider-wrapper">
-          <input type="range" v-model.number="annualIncome" min="0" max="30" step="0.1" class="slider" />
-          <input type="number" :value="annualIncome" @input="handleIncomeInputRealTime($event)"
-            @blur="handleIncomeInput($event)" min="0" max="30" step="0.1" class="expense-input" />
-          <span class="expense-unit">万</span>
+      <!-- 第二部分：FIRE退休所需金额 -->
+      <div class="section fire-section">
+        <div class="section-title">FIRE退休所需金额</div>
+        <div class="fire-amount-display">
+          <span class="fire-label">退休所需总资金 = 年平均支出 × 25</span>
+          <span class="fire-value">{{ formatLargeNumber(fireAmount) }}</span>
         </div>
       </div>
 
-      <div class="retirement-result">
-        <span class="retirement-label">达到退休所需总资金需要：</span>
-        <span class="retirement-value">
-          {{ yearsToRetirement === Infinity ? '无法达到' : `${formatNumber(yearsToRetirement)} 年` }}
-        </span>
-        <div class="retirement-note">（考虑4%复利收益）</div>
+      <!-- 第三部分：回报率和提取率 -->
+      <div class="section rate-section">
+        <div class="section-title">退休资金管理</div>
+
+        <div class="rate-item">
+          <label class="rate-label">年平均回报率</label>
+          <div class="slider-wrapper">
+            <input type="range" v-model.number="returnRate" min="0" max="100" step="0.1" class="slider" />
+            <input type="number" :value="returnRate" @input="handleRateInputRealTime($event, 'return')"
+              @blur="handleRateInput($event, 'return')" min="0" max="100" step="0.1" class="expense-input" />
+            <span class="expense-unit">%</span>
+          </div>
+          <div class="rate-result">
+            对应数值：{{ formatLargeNumber(returnAmount) }}
+          </div>
+        </div>
+
+        <div class="rate-item">
+          <label class="rate-label">年平均提取率</label>
+          <div class="slider-wrapper">
+            <input type="range" v-model.number="withdrawalRate" min="0" max="100" step="0.1" class="slider" />
+            <input type="number" :value="withdrawalRate" @input="handleRateInputRealTime($event, 'withdrawal')"
+              @blur="handleRateInput($event, 'withdrawal')" min="0" max="100" step="0.1" class="expense-input" />
+            <span class="expense-unit">%</span>
+          </div>
+          <div class="rate-result">
+            对应数值：{{ formatLargeNumber(withdrawalAmount) }}
+          </div>
+        </div>
+
+        <div class="years-result">
+          <span class="years-label">退休资金可维持年限：</span>
+          <span class="years-value">
+            {{ yearsToSpend === Infinity ? '永久' : `${formatNumber(yearsToSpend)} 年` }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 第四部分：计算存多久能达到退休所需总资金 -->
+      <div class="section savings-section">
+        <div class="section-title">达到退休目标所需时间</div>
+
+        <div class="income-item">
+          <label class="income-label">年平均收入</label>
+          <div class="slider-wrapper">
+            <input type="range" v-model.number="annualIncome" min="0" max="30" step="0.1" class="slider" />
+            <input type="number" :value="annualIncome" @input="handleIncomeInputRealTime($event)"
+              @blur="handleIncomeInput($event)" min="0" max="30" step="0.1" class="expense-input" />
+            <span class="expense-unit">万</span>
+          </div>
+        </div>
+
+        <div class="retirement-result">
+          <span class="retirement-label">达到退休所需总资金需要：</span>
+          <span class="retirement-value">
+            {{ yearsToRetirement === Infinity ? '无法达到' : `${formatNumber(yearsToRetirement)} 年` }}
+          </span>
+          <div class="retirement-note">（考虑4%复利收益）</div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-  .retirement-calculator {
+  .retirement-calculator-container {
     max-width: 900px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
+    gap: 1rem;
+  }
+
+  .header-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem 0;
+  }
+
+  .export-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  .export-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .export-btn:active {
+    transform: translateY(0);
+  }
+
+  .calculator-header {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .calculator-header h1 {
+    font-size: 1.8rem;
+    color: #ffffff;
+    margin: 0 0 0.5rem 0;
+    font-weight: 700;
+  }
+
+  .date-tag {
+    font-size: 0.9rem;
+    color: #a0aec0;
+    background: rgba(255, 255, 255, 0.05);
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    border-radius: 20px;
+  }
+
+  .retirement-calculator {
+    display: flex;
+    flex-direction: column;
     gap: 1.5rem;
+    background: #1a1b26;
+    /* 确保导出时有背景色 */
+    padding: 2rem;
+    border-radius: 16px;
+    /* 导出时可能需要调整阴影 */
   }
 
   .section {
@@ -722,8 +848,13 @@
 
   /* 响应式设计 */
   @media (max-width: 768px) {
+    .retirement-calculator-container {
+      max-width: 100%;
+    }
+
     .retirement-calculator {
       gap: 1.25rem;
+      padding: 1.5rem;
     }
 
     .section {
