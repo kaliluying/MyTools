@@ -1,67 +1,6 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
-  import FFmpegTool from './components/FFmpegTool.vue'
-  import PingPongScoringTool from './components/PingPongScoringTool.vue'
-  import SoftwareDownloadLinks from './components/SoftwareDownloadLinks.vue'
-  import HashCalculator from './components/HashCalculator.vue'
-  import QRCodeTool from './components/QRCodeTool.vue'
-  import RetirementCalculator from './components/RetirementCalculator.vue'
-  import GrainGradientBackground from './components/GrainGradientBackground.vue'
-
-  const currentTool = ref<string | null>(null)
-
-  const tools = [
-    {
-      id: 'ffmpeg',
-      name: '视频音频合并',
-      description: '使用FFmpeg将视频和音频文件合并',
-      icon: '🎬',
-      component: FFmpegTool
-    },
-    {
-      id: "乒乓球计分",
-      name: "乒乓球计分",
-      description: "用于乒乓球比赛的计分工具",
-      icon: "🏓",
-      component: PingPongScoringTool
-    },
-    {
-      id: 'software-links',
-      name: '软件下载链接',
-      description: '常用软件的官方下载链接集合',
-      icon: '📦',
-      component: SoftwareDownloadLinks
-    },
-    {
-      id: 'hash-calculator',
-      name: 'Hash 计算器',
-      description: '计算文本和文件的哈希值（SHA-1、SHA-256、SHA-384、SHA-512）',
-      icon: '🔐',
-      component: HashCalculator
-    },
-    {
-      id: 'qrcode',
-      name: '二维码工具',
-      description: '生成和解析二维码，支持文本、链接、手机号等多种内容',
-      icon: '📱',
-      component: QRCodeTool
-    },
-    {
-      id: 'retirement-calculator',
-      name: '退休计算器',
-      description: 'FIRE退休计算器，计算退休所需资金和达到目标所需时间',
-      icon: '💰',
-      component: RetirementCalculator
-    }
-  ]
-
-  const selectTool = (toolId: string) => {
-    currentTool.value = toolId
-  }
-
-  const goBack = () => {
-    currentTool.value = null
-  }
+import { RouterView } from 'vue-router'
+import GrainGradientBackground from './components/GrainGradientBackground.vue'
 </script>
 
 <template>
@@ -73,31 +12,7 @@
     </header>
 
     <main class="main">
-      <!-- 工具列表页面 -->
-      <div v-if="!currentTool" class="tools-grid">
-        <div v-for="tool in tools" :key="tool.id" class="tool-card" @click="selectTool(tool.id)">
-          <div class="tool-icon">{{ tool.icon }}</div>
-          <h3 class="tool-name">{{ tool.name }}</h3>
-          <p class="tool-description">{{ tool.description }}</p>
-        </div>
-      </div>
-
-      <!-- 工具详情页面 -->
-      <div v-else class="tool-container">
-        <div class="tool-header">
-          <button class="back-btn" @click="goBack">← 返回</button>
-          <h2>{{tools.find(t => t.id === currentTool)?.name}}</h2>
-        </div>
-
-        <div class="tool-content">
-          <FFmpegTool v-if="currentTool === 'ffmpeg'" />
-          <PingPongScoringTool v-if="currentTool === '乒乓球计分'" />
-          <SoftwareDownloadLinks v-if="currentTool === 'software-links'" />
-          <HashCalculator v-if="currentTool === 'hash-calculator'" />
-          <QRCodeTool v-if="currentTool === 'qrcode'" />
-          <RetirementCalculator v-if="currentTool === 'retirement-calculator'" />
-        </div>
-      </div>
+      <RouterView />
     </main>
   </div>
 </template>
@@ -209,9 +124,12 @@
   .main {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 1rem 2rem;
+    padding: 1.5rem 1rem 3.5rem;
     position: relative;
     z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
   }
 
   .tools-grid {

@@ -358,14 +358,23 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.75rem;
+    padding: 2.25rem 0 1.75rem;
   }
 
   /* 通用区块样式 */
   .section {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .generate-section,
+  .decode-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
   .section-title {
@@ -380,7 +389,7 @@
   /* 模式选择 */
   .mode-buttons {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 
   .mode-btn {
@@ -389,7 +398,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.875rem 1.25rem;
+    padding: 1rem 1.5rem;
     border: none;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.05);

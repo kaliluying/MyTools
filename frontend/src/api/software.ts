@@ -1,4 +1,5 @@
 import type { SoftwareItem, SoftwareCategory } from '@/types/software'
+import { resolveIcon } from '@/utils/iconResolver'
 
 // API基础URL配置
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
@@ -11,7 +12,7 @@ const defaultHeaders = {
 // 通用请求函数
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`
-  
+
   try {
     const response = await fetch(url, {
       ...options,
@@ -55,7 +56,7 @@ function transformSoftwareItem(item: SoftwareItemResponse): SoftwareItem {
   return {
     id: item.id,
     name: item.name,
-    icon: item.icon,
+    icon: resolveIcon(item.icon),
     description: item.description,
     fullDescription: item.fullDescription,
     category: item.category,
@@ -79,7 +80,7 @@ export async function getSoftwareList(params?: {
 
     const endpoint = `/software/${queryParams.toString() ? `?${queryParams.toString()}` : ''}`
     const response = await request<ApiResponse<SoftwareItemResponse>>(endpoint)
-    
+
     return response.results.map(transformSoftwareItem)
   } catch (error) {
     console.error('Failed to fetch software list:', error)
@@ -120,4 +121,3 @@ export async function checkApiHealth(): Promise<boolean> {
     return false
   }
 }
-

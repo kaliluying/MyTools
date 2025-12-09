@@ -1,0 +1,56 @@
+import type { Component } from 'vue'
+export interface ToolDefinition {
+  id: string
+  name: string
+  description: string
+  icon: string
+  loader: () => Promise<{ default: Component }>
+}
+
+export const tools: ToolDefinition[] = [
+  {
+    id: 'ffmpeg',
+    name: '视频音频合并',
+    description: '使用 FFmpeg 将视频和音频文件合并',
+    icon: '🎬',
+    loader: () => import('@/components/FFmpegTool.vue'),
+  },
+  {
+    id: 'pingpong',
+    name: '乒乓球计分',
+    description: '用于乒乓球比赛的计分工具',
+    icon: '🏓',
+    loader: () => import('@/components/PingPongScoringTool.vue'),
+  },
+  {
+    id: 'software-links',
+    name: '软件下载链接',
+    description: '常用软件的官方下载链接集合',
+    icon: '📦',
+    loader: () => import('@/components/SoftwareDownloadLinks.vue'),
+  },
+  {
+    id: 'hash-calculator',
+    name: 'Hash 计算器',
+    description: '计算文本和文件的哈希值（SHA-1、SHA-256、SHA-384、SHA-512）',
+    icon: '🔐',
+    loader: () => import('@/components/HashCalculator.vue'),
+  },
+  {
+    id: 'qrcode',
+    name: '二维码工具',
+    description: '生成和解析二维码，支持文本、链接、手机号等多种内容',
+    icon: '📱',
+    loader: () => import('@/components/QRCodeTool.vue'),
+  },
+  {
+    id: 'retirement-calculator',
+    name: '退休计算器',
+    description: 'FIRE 退休计算器，计算退休所需资金和达到目标所需时间',
+    icon: '💰',
+    loader: () => import('@/components/RetirementCalculator.vue'),
+  },
+]
+
+export const getToolById = (id: string): ToolDefinition | undefined =>
+  tools.find((tool) => tool.id === id)

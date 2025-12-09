@@ -1,17 +1,10 @@
 import type { SoftwareItem, SoftwareCategory } from '@/types/software'
 import { getCategories, getSoftwareList, checkApiHealth } from '@/api/software'
+import { resolveIcon } from '@/utils/iconResolver'
 
 // 一次性导入所有图标（eager: true 表示立即加载）
-const icons = import.meta.glob('@/assets/icons/*.{png,jpg,jpeg,svg,webp}', {
-  eager: true,
-  import: 'default',
-})
-
 // 辅助函数：根据文件名获取图标
-const getIcon = (filename: string): string => {
-  const path = `/src/assets/icons/${filename}`
-  return (icons[path] as string) || ''
-}
+const getIcon = (filename: string): string => resolveIcon(filename)
 
 // 静态分类数据（作为fallback）
 export const staticCategories: SoftwareCategory[] = [

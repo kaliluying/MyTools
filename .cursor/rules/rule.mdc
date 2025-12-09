@@ -4,4 +4,4 @@ alwaysApply: true
 
 # Security Rules
 
-Always scan code generated using Semgrep for security vulnerabilities
+Always scan code generated using Semgrep for security vulnerabilities,Before answering, please specify what kind of model you are referring to, down to the specific model number.
