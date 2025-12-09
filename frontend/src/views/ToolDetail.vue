@@ -1,122 +1,203 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent } from 'vue'
-  import { useRoute, useRouter } from 'vue-router'
-  import { getToolById } from '@/data/tools'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { animate } from 'animejs'
+import { getToolById } from '@/data/tools'
 
-  const route = useRoute()
-  const router = useRouter()
+const route = useRoute()
+const router = useRouter()
 
-  const tool = computed(() => getToolById(route.params.id as string))
+const tool = computed(() => getToolById(route.params.id as string))
 
-  const ToolComponent = computed(() => {
-    if (!tool.value) return null
-    return defineAsyncComponent({
-      loader: tool.value.loader,
-      delay: 120,
-    })
+const ToolComponent = computed(() => {
+  if (!tool.value) return null
+  return defineAsyncComponent({
+    loader: tool.value.loader,
+    delay: 120,
   })
+})
 
-  const goBack = () => {
-    router.push({ name: 'home' })
+const goBack = () => {
+  router.push({ name: 'home' })
+}
+
+const cardRef = ref<HTMLElement | null>(null)
+const headerRef = ref<HTMLElement | null>(null)
+const bodyRef = ref<HTMLElement | null>(null)
+const backButtonRef = ref<HTMLElement | null>(null)
+
+onMounted(() => {
+  // 卡片入场动画 - 增强版
+  if (cardRef.value) {
+    animate(cardRef.value, {
+      opacity: [0, 1],
+      translateY: [50, 0],
+      scale: [0.9, 1],
+      rotateX: [-10, 0],
+      duration: 1000,
+      ease: 'easeOutExpo',
+    })
   }
+
+  // 头部动画
+  if (headerRef.value) {
+    animate(headerRef.value, {
+      opacity: [0, 1],
+      translateX: [-30, 0],
+      duration: 800,
+      delay: 200,
+      ease: 'easeOutExpo',
+    })
+  }
+
+  // 返回按钮动画
+  if (backButtonRef.value) {
+    animate(backButtonRef.value, {
+      opacity: [0, 1],
+      scale: [0.8, 1],
+      rotate: [-180, 0],
+      duration: 600,
+      delay: 400,
+      ease: 'easeOutElastic(1, .8)',
+    })
+  }
+})
+
+// 监听内容加载完成，添加内容动画
+watch(
+  () => ToolComponent.value,
+  (newComponent) => {
+    if (newComponent && bodyRef.value) {
+      // 内容淡入动画
+      animate(bodyRef.value, {
+        opacity: [0, 1],
+        translateY: [20, 0],
+        duration: 600,
+        ease: 'easeOutExpo',
+      })
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
-  <div class="tool-detail">
-    <div class="tool-header">
-      <button class="back-btn" @click="goBack">← 返回</button>
-      <h2>{{ tool?.name || '工具详情' }}</h2>
-    </div>
+  <n-card ref="cardRef" class="tool-detail">
+    <template #header>
+      <div ref="headerRef" class="tool-header">
+        <n-button
+          ref="backButtonRef"
+          quaternary
+          @click="goBack"
+          @mouseenter="
+            (e) => {
+              animate(e.currentTarget as HTMLElement, {
+                translateX: -5,
+                scale: 1.1,
+                duration: 200,
+                ease: 'easeOutQuad',
+              })
+            }
+          "
+          @mouseleave="
+            (e) => {
+              animate(e.currentTarget as HTMLElement, {
+                translateX: 0,
+                scale: 1,
+                duration: 200,
+                ease: 'easeOutQuad',
+              })
+            }
+          "
+        >
+          <template #icon>
+            <n-icon>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </n-icon>
+          </template>
+          返回
+        </n-button>
+        <n-h2 style="margin: 0">{{ tool?.name || '工具详情' }}</n-h2>
+      </div>
+    </template>
 
     <div v-if="!tool" class="not-found">
-      <p>未找到该工具</p>
-      <button class="back-btn" @click="goBack">回到首页</button>
+      <n-empty description="未找到该工具">
+        <template #extra>
+          <n-button @click="goBack">回到首页</n-button>
+        </template>
+      </n-empty>
     </div>
 
     <Suspense v-else>
       <template #default>
-        <div class="tool-body">
+        <div ref="bodyRef" class="tool-body">
           <component :is="ToolComponent" />
         </div>
       </template>
       <template #fallback>
-        <div class="loading">加载中...</div>
+        <div class="loading">
+          <n-spin size="large">
+            <template #description>
+              <n-text depth="3">加载中...</n-text>
+            </template>
+          </n-spin>
+        </div>
       </template>
     </Suspense>
-  </div>
+  </n-card>
 </template>
 
 <style scoped>
-  .tool-detail {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(25px) saturate(180%);
-    -webkit-backdrop-filter: blur(25px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 24px;
-    margin-top: 2rem;
-    padding-bottom: 2.5rem;
-    overflow: hidden;
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.3),
-      0 4px 12px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
+.tool-detail {
+  margin-top: 2rem;
+  border-radius: 16px;
+  overflow: hidden;
+}
 
-  .tool-body {
-    padding: 1.75rem 2rem 2rem;
-  }
+.tool-detail :deep(.n-card) {
+  border-radius: 16px;
+}
 
-  .tool-header {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    padding: 1.5rem 2rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
+.tool-detail :deep(.n-card__header) {
+  border-radius: 16px 16px 0 0;
+}
 
-  .back-btn {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(15px) saturate(160%);
-    -webkit-backdrop-filter: blur(15px) saturate(160%);
-    color: #e5e5e5;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 0.75rem 1.5rem;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  }
+.tool-detail :deep(.n-card__content) {
+  border-radius: 0 0 16px 16px;
+}
 
-  .back-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.3);
-    color: #ffffff;
-  }
+.tool-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
 
-  .tool-header h2 {
-    margin: 0;
-    color: #ffffff;
-    font-size: 1.5rem;
-    font-weight: 700;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  }
+.tool-header :deep(.n-button) {
+  transition: all 0.2s ease;
+  will-change: transform;
+}
 
-  .loading {
-    padding: 2.5rem;
-    text-align: center;
-    color: #e5e5e5;
-  }
+.tool-body {
+  padding: 0.5rem 0;
+}
 
-  .not-found {
-    padding: 2.5rem;
-    text-align: center;
-    color: #e5e5e5;
-  }
+.loading {
+  padding: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.not-found {
+  padding: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
 </style>

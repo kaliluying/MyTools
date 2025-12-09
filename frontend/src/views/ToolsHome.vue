@@ -1,102 +1,179 @@
 <script setup lang="ts">
+  import { onMounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
+  import { animate, stagger } from 'animejs'
   import { tools } from '@/data/tools'
 
   const router = useRouter()
+  const cardRefs = ref<(HTMLElement | null)[]>([])
+  const iconRefs = ref<(HTMLElement | null)[]>([])
 
   const openTool = (id: string) => {
     router.push({ name: 'tool-detail', params: { id } })
+  }
+
+  onMounted(() => {
+    // 卡片入场动画 - 增强版：添加旋转和弹性效果
+    const validRefs = cardRefs.value.filter(Boolean) as HTMLElement[]
+    if (validRefs.length > 0) {
+      animate(validRefs, {
+        opacity: [0, 1],
+        translateY: [60, 0],
+        scale: [0.7, 1],
+        rotateY: [-15, 0],
+        duration: 1000,
+        delay: stagger(120, { start: 300 }),
+        ease: 'easeOutElastic(1, .6)',
+      })
+    }
+
+    // 图标动画 - 快速显示并添加轻微弹跳
+    const validIconRefs = iconRefs.value.filter(Boolean) as HTMLElement[]
+    if (validIconRefs.length > 0) {
+      animate(validIconRefs, {
+        opacity: [0, 1],
+        scale: [0, 1],
+        rotate: [-180, 0],
+        duration: 400,
+        delay: stagger(50, { start: 200 }),
+        ease: 'easeOutElastic(1, .6)',
+      })
+    }
+  })
+
+  const handleCardClick = (e: Event, id: string) => {
+    const target = e.currentTarget as HTMLElement
+    // 点击反馈动画
+    animate(target, {
+      scale: [1, 0.95, 1],
+      duration: 300,
+      ease: 'easeOutQuad',
+      complete: () => {
+        openTool(id)
+      },
+    })
   }
 </script>
 
 <template>
   <div class="tools-home">
-    <div class="tools-grid">
-      <div v-for="tool in tools" :key="tool.id" class="tool-card" @click="openTool(tool.id)">
-        <div class="tool-icon">{{ tool.icon }}</div>
-        <h3 class="tool-name">{{ tool.name }}</h3>
-        <p class="tool-description">{{ tool.description }}</p>
-      </div>
-    </div>
+    <n-grid :cols="'1 s:2 m:3'" :x-gap="20" :y-gap="20" responsive="screen">
+      <n-grid-item v-for="(tool, index) in tools" :key="tool.id"
+        :ref="(el: any) => { cardRefs[index] = el as HTMLElement }">
+        <n-card class="tool-card" hoverable @click="handleCardClick($event, tool.id)" @mouseenter="
+          (e: MouseEvent) => {
+            const card = e.currentTarget as HTMLElement
+            const icon = card.querySelector('.tool-icon') as HTMLElement
+
+            // 卡片悬停动画 - 增强版
+            animate(card, {
+              scale: 1.05,
+              translateY: -12,
+              rotateY: 5,
+              duration: 400,
+              ease: 'easeOutQuad',
+            })
+
+            // 图标悬停动画
+            if (icon) {
+              animate(icon, {
+                scale: 1.15,
+                rotate: [0, 10, -5, 0],
+                duration: 500,
+                ease: 'easeOutElastic(1, .6)',
+              })
+            }
+          }
+        " @mouseleave="
+          (e: MouseEvent) => {
+            const card = e.currentTarget as HTMLElement
+            const icon = card.querySelector('.tool-icon') as HTMLElement
+
+            // 卡片离开动画
+            animate(card, {
+              scale: 1,
+              translateY: 0,
+              rotateY: 0,
+              duration: 400,
+              ease: 'easeOutQuad',
+            })
+
+            // 图标恢复动画
+            if (icon) {
+              animate(icon, {
+                scale: 1,
+                rotate: 0,
+                duration: 400,
+                ease: 'easeOutQuad',
+              })
+            }
+          }
+        ">
+          <div class="tool-content">
+            <div :ref="(el: any) => { iconRefs[index] = el as HTMLElement }" class="tool-icon">
+              {{ tool.icon }}
+            </div>
+            <n-h3 class="tool-name">{{ tool.name }}</n-h3>
+            <n-text depth="3" class="tool-description">{{ tool.description }}</n-text>
+          </div>
+        </n-card>
+      </n-grid-item>
+    </n-grid>
   </div>
 </template>
 
 <style scoped>
   .tools-home {
     padding: 2.5rem 0 4rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .tools-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
   }
 
   .tool-card {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 20px;
-    padding: 2rem;
-    text-align: center;
     cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.3),
-      0 4px 12px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    position: relative;
+    height: 100%;
+    transition: all 0.3s ease;
+    border-radius: 16px;
     overflow: hidden;
   }
 
-  .tool-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-    transition: left 0.5s;
+  .tool-card :deep(.n-card) {
+    border-radius: 16px;
   }
 
-  .tool-card:hover::before {
-    left: 100%;
+  .tool-card :deep(.n-card__content) {
+    padding: 2rem;
+    border-radius: 16px;
   }
 
-  .tool-card:hover {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow:
-      0 20px 40px rgba(0, 0, 0, 0.4),
-      0 8px 16px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(25px) saturate(200%);
-    -webkit-backdrop-filter: blur(25px) saturate(200%);
+  .tool-content {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
   }
 
   .tool-icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
+    font-size: 3.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+    transition: filter 0.3s ease;
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .tool-card:hover .tool-icon {
+    filter: drop-shadow(0 4px 16px rgba(102, 126, 234, 0.5));
   }
 
   .tool-name {
+    margin: 0;
     font-size: 1.5rem;
-    margin: 0 0 1rem 0;
-    color: #ffffff;
     font-weight: 700;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   }
 
   .tool-description {
-    color: #c0c0c0;
     margin: 0;
     line-height: 1.6;
-    font-weight: 500;
+    font-size: 0.95rem;
   }
 </style>

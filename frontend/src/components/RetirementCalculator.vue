@@ -299,19 +299,19 @@
   const calculatorRef = ref<HTMLElement | null>(null)
 
   const exportToImage = async () => {
-    if (!calculatorRef.value) return
+    if (!calculatorRef.value) {
+      console.warn('计算器引用不存在，无法导出图片')
+      return
+    }
 
     try {
-      // 临时给 body 加上一个深色背景，以防 html2canvas 捕捉到透明背景
-      // 但我们更倾向于直接设置 html2canvas 的 backgroundColor
-
       const canvas = await html2canvas(calculatorRef.value, {
         backgroundColor: '#1a1b26', // 使用深色背景，匹配当前主题
         scale: 2, // 提高清晰度
         useCORS: true,
         logging: false,
         allowTaint: true,
-        ignoreElements: (element) => element.classList.contains('no-export') // 忽略不需要导出的元素
+        ignoreElements: (element: Element) => element.classList.contains('no-export') // 忽略不需要导出的元素
       })
 
       const link = document.createElement('a')
