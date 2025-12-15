@@ -50,6 +50,13 @@ export const tools: ToolDefinition[] = [
     icon: '💰',
     loader: () => import('@/components/RetirementCalculator.vue'),
   },
+  {
+    id: 'asset-allocation',
+    name: '资产分配',
+    description: '根据财富管理规则计算资产分配方案',
+    icon: '📊',
+    loader: () => import('@/components/AssetAllocation.vue'),
+  },
 ]
 
 export const getToolById = (id: string): ToolDefinition | undefined =>
