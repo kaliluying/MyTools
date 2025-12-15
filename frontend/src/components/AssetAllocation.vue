@@ -32,6 +32,7 @@
   const categories = ref<Category[]>([])
   let categoryNextId = 1
   let subCategoryNextId = 1
+  const expandedCategories = ref<Set<number>>(new Set())
 
   const getCategoryAmount = (category: Category) => {
     return totalAmount.value * (category.percentage / 100)
@@ -137,8 +138,25 @@
     }
   }
 
+  const toggleCategory = (categoryId: number) => {
+    if (expandedCategories.value.has(categoryId)) {
+      expandedCategories.value.delete(categoryId)
+    } else {
+      expandedCategories.value.add(categoryId)
+    }
+  }
+
+  const isCategoryExpanded = (categoryId: number) => {
+    return expandedCategories.value.has(categoryId)
+  }
+
   onMounted(() => {
     loadFromStorage()
+    categories.value.forEach(cat => {
+      if (cat.children.length > 0) {
+        expandedCategories.value.add(cat.id)
+      }
+    })
   })
 
   watch([totalAmount, categories], () => {
@@ -211,6 +229,7 @@
         value: 0,
         billingCycle: 'monthly'  // 默认月度
       })
+      expandedCategories.value.add(categoryId)
     }
   }
 
@@ -397,6 +416,11 @@
         <div class="allocation-list">
           <div v-for="item in allocations" :key="item.id" class="allocation-item">
             <div class="category-header">
+              <button v-if="item.childrenAmounts.length > 0" @click="toggleCategory(item.id)" class="collapse-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" :class="{ 'expanded': isCategoryExpanded(item.id) }">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
               <div class="category-info">
                 <input type="text" :value="item.name"
                   @input="updateCategoryName(item.id, ($event.target as HTMLInputElement).value)"
@@ -415,7 +439,7 @@
             </div>
             <div class="allocation-amount">{{ formatAmount(item.amount) }}</div>
 
-            <div class="sub-categories">
+            <div v-show="isCategoryExpanded(item.id)" class="sub-categories">
               <div v-for="child in item.childrenAmounts" :key="child.id" class="sub-category-item">
                 <input type="text" :value="child.name"
                   @input="updateSubCategoryName(item.id, child.id, ($event.target as HTMLInputElement).value)"
@@ -445,7 +469,9 @@
                 <button @click="removeSubCategory(item.id, child.id)" class="remove-sub-btn">删除</button>
               </div>
               <button @click="addSubCategory(item.id)" class="add-sub-category-btn">+ 添加子分类</button>
-              <div v-if="item.childrenAmounts.length > 0" class="spent-amount">
+            </div>
+            <div v-if="item.childrenAmounts.length > 0" class="category-summary">
+              <div class="spent-amount">
                 <span class="spent-label">花费：</span>
                 <span class="spent-value">{{ formatAmount(item.spent) }}</span>
               </div>
@@ -656,6 +682,33 @@
     gap: 0.5rem;
   }
 
+  .collapse-btn {
+    padding: 0.4rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .collapse-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .collapse-btn svg {
+    transition: transform 0.3s ease;
+  }
+
+  .collapse-btn svg.expanded {
+    transform: rotate(180deg);
+  }
+
   .category-info {
     display: flex;
     align-items: center;
@@ -769,6 +822,29 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      max-height: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      max-height: 1000px;
+      transform: translateY(0);
+    }
+  }
+
+  .category-summary {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   .sub-category-item {
