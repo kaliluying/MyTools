@@ -57,6 +57,13 @@ export const tools: ToolDefinition[] = [
     icon: '📊',
     loader: () => import('@/components/AssetAllocation.vue'),
   },
+  {
+    id: 'health-calculator',
+    name: '健康计算器',
+    description: 'BMI、体脂率、卡路里需求等健康指标计算',
+    icon: '💪',
+    loader: () => import('@/components/HealthCalculator.vue'),
+  },
 ]
 
 export const getToolById = (id: string): ToolDefinition | undefined =>

@@ -1,39 +1,54 @@
 <script setup lang="ts">
+  /**
+   * 工具首页组件
+   * 显示所有可用工具的卡片列表
+   * 包含入场动画和交互动画效果
+   */
   import { onMounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
   import { animate, stagger } from 'animejs'
   import { tools } from '@/data/tools'
 
   const router = useRouter()
+  // 卡片DOM引用数组
   const cardRefs = ref<(HTMLElement | null)[]>([])
+  // 图标DOM引用数组
   const iconRefs = ref<(HTMLElement | null)[]>([])
 
+  /**
+   * 打开工具详情页
+   * @param id - 工具ID
+   */
   const openTool = (id: string) => {
     router.push({ name: 'tool-detail', params: { id } })
   }
 
+  /**
+   * 组件挂载时执行入场动画
+   * 卡片和图标按顺序依次出现
+   */
   onMounted(() => {
-    // 卡片入场动画 - 增强版：添加旋转和弹性效果
+    // 卡片入场动画 - 3D效果 + 弹性缓动
     const validRefs = cardRefs.value.filter(Boolean) as HTMLElement[]
     if (validRefs.length > 0) {
       animate(validRefs, {
         opacity: [0, 1],
         translateY: [60, 0],
         scale: [0.7, 1],
-        rotateY: [-15, 0],
+        rotateY: [-15, 0],  // Y轴旋转效果
         duration: 1000,
-        delay: stagger(120, { start: 300 }),
-        ease: 'easeOutElastic(1, .6)',
+        delay: stagger(120, { start: 300 }),  // 错开120ms依次出现
+        ease: 'easeOutElastic(1, .6)',  // 弹性缓动
       })
     }
 
-    // 图标动画 - 快速显示并添加轻微弹跳
+    // 图标动画 - 旋转弹入
     const validIconRefs = iconRefs.value.filter(Boolean) as HTMLElement[]
     if (validIconRefs.length > 0) {
       animate(validIconRefs, {
         opacity: [0, 1],
         scale: [0, 1],
-        rotate: [-180, 0],
+        rotate: [-180, 0],  // 旋转180度
         duration: 400,
         delay: stagger(50, { start: 200 }),
         ease: 'easeOutElastic(1, .6)',
@@ -41,9 +56,15 @@
     }
   })
 
+  /**
+   * 处理卡片点击事件
+   * 添加点击反馈动画后跳转
+   * @param e - 点击事件
+   * @param id - 工具ID
+   */
   const handleCardClick = (e: Event, id: string) => {
     const target = e.currentTarget as HTMLElement
-    // 点击反馈动画
+    // 点击缩放反馈
     animate(target, {
       scale: [1, 0.95, 1],
       duration: 300,

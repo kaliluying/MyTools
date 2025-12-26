@@ -1,0 +1,131 @@
+export interface ChangelogItem {
+  version: string
+  date: string
+  type: 'feature' | 'fix' | 'improvement' | 'breaking'
+  items: string[]
+}
+
+export const changelog: ChangelogItem[] = [
+  {
+    version: '1.1.0',
+    date: '2025-12-24',
+    type: 'feature',
+    items: [
+      '💪 新增健康计算器（BMI/体脂率/代谢/饮水）',
+      '⚖️ BMI 指数计算与分类（国际/亚太标准）',
+      '🔥 每日卡路里需求计算（BMR/TDEE）',
+      '📏 体脂率三种计算方法（BMI推导/腰围-体重/美国海军法）',
+      '💧 每日饮水量建议与计算',
+      '📊 理想体重范围计算',
+      '💾 支持保存历史记录',
+      '📸 支持导出健康数据为图片',
+      '📐 优化界面布局和元素间距',
+      '📖 详细的计算方法与原理说明',
+    ],
+  },
+  {
+    version: '1.0.0',
+    date: '2025-12-24',
+    type: 'feature',
+    items: [
+      '📋 新增版本更新日志功能',
+      '🔔 支持版本更新自动提醒',
+      '📜 支持查看历史版本记录',
+      '💾 使用 localStorage 记录已查看版本',
+    ],
+  },
+  {
+    version: '0.9.0',
+    date: '2025-12-15',
+    type: 'feature',
+    items: [
+      '📊 新增资产分配计算器组件',
+      '💰 支持资产分配方案计算与导出功能',
+      '🎨 优化工具组件样式，添加背景模糊效果',
+      '📁 实现分类折叠功能，提升交互性',
+      '✨ 增强用户界面视觉体验',
+    ],
+  },
+  {
+    version: '0.8.0',
+    date: '2025-12-10',
+    type: 'improvement',
+    items: [
+      '🔄 重构前端工具集成，新增路由支持',
+      '🎭 添加 animejs 动画库，优化组件动画效果',
+      '🎨 新增 Naive UI 组件库支持',
+      '📱 更新样式和布局，提升用户体验',
+      '⚡ 优化工具加载方式',
+    ],
+  },
+  {
+    version: '0.7.0',
+    date: '2025-12-06',
+    type: 'feature',
+    items: [
+      '💰 新增退休计算器工具组件（FIRE 计算）',
+      '🖼️ 添加 html2canvas 支持导出为图片',
+      '📊 包含会员订阅支出项',
+      '🎨 优化计算器组件样式',
+      '🔧 优化管理后台界面',
+    ],
+  },
+  {
+    version: '0.6.0',
+    date: '2025-12-04',
+    type: 'feature',
+    items: [
+      '🏗️ 新增后端 Django 项目结构及相关配置',
+      '📚 添加项目说明文档，详细描述功能特性',
+      '📖 完善前后端 README 文件结构',
+      '⚙️ 配置技术栈、环境变量及开发指南',
+      '🎯 完善前端项目结构',
+    ],
+  },
+  {
+    version: '0.5.0',
+    date: '2025-11-27',
+    type: 'feature',
+    items: [
+      '📱 添加二维码生成和解析工具',
+      '🔐 新增哈希计算功能',
+      '🎨 统一整体风格',
+      '✨ 优化用户界面一致性',
+    ],
+  },
+  {
+    version: '0.4.0',
+    date: '2025-11-11',
+    type: 'improvement',
+    items: ['🌈 引入粒子渐变背景组件', '🎨 优化 App.vue 样式', '✨ 提升视觉效果'],
+  },
+  {
+    version: '0.3.0',
+    date: '2025-11-07',
+    type: 'feature',
+    items: ['📦 增加常用软件下载模块', '🔗 提供官方下载链接集合'],
+  },
+  {
+    version: '0.2.0',
+    date: '2025-11-06',
+    type: 'improvement',
+    items: ['🗑️ 删除冗余样式文件', '🧹 优化项目结构'],
+  },
+  {
+    version: '0.1.0',
+    date: '2025-11-05',
+    type: 'feature',
+    items: [
+      '🎉 项目初始化',
+      '🎬 增加视频音频合并工具',
+      '🏓 增加乒乓球计分工具',
+      '🏗️ 搭建基础项目架构',
+    ],
+  },
+]
+
+export const CURRENT_VERSION = '1.1.0'
+
+export const getLatestChangelog = (): ChangelogItem | null => {
+  return changelog.length > 0 ? changelog[0] : null
+}

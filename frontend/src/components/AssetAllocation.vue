@@ -1,11 +1,27 @@
 <script setup lang="ts">
+  /**
+   * 资产分配计算器组件
+   * 用于计算和管理个人资产分配方案
+   * 支持百分比和固定金额两种分配方式
+   * 支持多种计费周期（月付/季付/年付）
+   */
   import { ref, computed, watch, onMounted } from 'vue'
   import html2canvas from 'html2canvas'
 
+  // LocalStorage 存储键名
   const STORAGE_KEY = 'asset-allocation-data'
 
+  // 总金额（响应式）
   const totalAmount = ref(0)
 
+  /**
+   * 子分类接口定义
+   * @property id - 唯一标识符
+   * @property name - 子分类名称
+   * @property type - 分配类型：百分比或固定金额
+   * @property value - 分配值
+   * @property billingCycle - 计费周期（可选）
+   */
   interface SubCategory {
     id: number
     name: string
@@ -14,6 +30,14 @@
     billingCycle?: 'monthly' | 'quarterly' | 'yearly'
   }
 
+  /**
+   * 主分类接口定义
+   * @property id - 唯一标识符
+   * @property name - 分类名称
+   * @property percentage - 分配百分比
+   * @property color - 显示颜色
+   * @property children - 子分类数组
+   */
   interface Category {
     id: number
     name: string
@@ -22,6 +46,7 @@
     children: SubCategory[]
   }
 
+  // 默认分类配置
   const defaultCategories: Category[] = [
     { id: 1, name: '成长性投资', percentage: 25, color: '#667eea', children: [] },
     { id: 2, name: '紧急备用金', percentage: 15, color: '#f093fb', children: [] },
@@ -29,20 +54,36 @@
     { id: 4, name: '奖励', percentage: 10, color: '#43e97b', children: [] }
   ]
 
+  // 分类数据
   const categories = ref<Category[]>([])
+  // 分类ID生成器
   let categoryNextId = 1
+  // 子分类ID生成器
   let subCategoryNextId = 1
+  // 展开的分类集合
   const expandedCategories = ref<Set<number>>(new Set())
 
+  /**
+   * 计算分类的金额
+   * @param category - 分类对象
+   * @returns 根据百分比计算的金额
+   */
   const getCategoryAmount = (category: Category) => {
     return totalAmount.value * (category.percentage / 100)
   }
 
+  /**
+   * 计算子分类的月度金额
+   * @param subCategory - 子分类对象
+   * @param parentAmount - 父分类总金额
+   * @returns 转换后的月度金额
+   */
   const getSubCategoryAmount = (subCategory: SubCategory, parentAmount: number) => {
     if (subCategory.type === 'percentage') {
       return parentAmount * (subCategory.value / 100)
     }
     let amount = subCategory.value
+    // 将年付/季付转换为月付
     if (subCategory.billingCycle === 'yearly') {
       amount = amount / 12
     } else if (subCategory.billingCycle === 'quarterly') {
@@ -51,6 +92,11 @@
     return amount
   }
 
+  /**
+   * 计算分类的剩余金额
+   * @param category - 分类对象
+   * @returns 分类总金额减去所有子分类金额后的剩余
+   */
   const getCategoryRemaining = (category: Category) => {
     const categoryAmount = getCategoryAmount(category)
     const childrenTotal = category.children.reduce((sum, child) => {
@@ -59,6 +105,10 @@
     return categoryAmount - childrenTotal
   }
 
+  /**
+   * 计算属性：包含所有分配详情的数组
+   * 包含金额、子分类金额、已花费和剩余金额
+   */
   const allocations = computed(() => {
     return categories.value.map(category => {
       const amount = getCategoryAmount(category)
@@ -78,10 +128,18 @@
     })
   })
 
+  /**
+   * 计算属性：已分配的总金额
+   */
   const totalAllocated = computed(() => {
     return allocations.value.reduce((sum, item) => sum + item.amount, 0)
   })
 
+  /**
+   * 格式化金额显示
+   * @param amount - 金额数值
+   * @returns 格式化后的字符串（自动转换为万/亿单位）
+   */
   const formatAmount = (amount: number) => {
     if (amount >= 100000000) {
       return `${(amount / 100000000).toFixed(2)} 亿`
@@ -92,6 +150,10 @@
     return `${amount.toFixed(2)} 元`
   }
 
+  /**
+   * 保存数据到 LocalStorage
+   * 包含总金额、分类数据和ID生成器状态
+   */
   const saveToStorage = () => {
     try {
       const data = {
@@ -106,6 +168,11 @@
     }
   }
 
+  /**
+   * 从 LocalStorage 加载数据
+   * 如果没有保存的数据，则使用默认配置
+   * 确保ID生成器不会产生重复ID
+   */
   const loadFromStorage = () => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY)
@@ -116,6 +183,7 @@
         }
         if (Array.isArray(data.categories) && data.categories.length > 0) {
           categories.value = data.categories
+          // 确保ID生成器大于所有现有ID
           if (data.categoryNextId !== undefined) {
             categoryNextId = Math.max(categoryNextId, data.categoryNextId, ...categories.value.map(c => c.id).concat([0]))
           }
@@ -124,10 +192,12 @@
             subCategoryNextId = Math.max(subCategoryNextId, data.subCategoryNextId, ...allSubIds.concat([0]))
           }
         } else {
+          // 使用默认分类
           categories.value = JSON.parse(JSON.stringify(defaultCategories))
           categoryNextId = Math.max(...defaultCategories.map(c => c.id)) + 1
         }
       } else {
+        // 首次使用，加载默认分类
         categories.value = JSON.parse(JSON.stringify(defaultCategories))
         categoryNextId = Math.max(...defaultCategories.map(c => c.id)) + 1
       }
@@ -138,6 +208,10 @@
     }
   }
 
+  /**
+   * 切换分类的展开/折叠状态
+   * @param categoryId - 分类ID
+   */
   const toggleCategory = (categoryId: number) => {
     if (expandedCategories.value.has(categoryId)) {
       expandedCategories.value.delete(categoryId)
@@ -146,10 +220,16 @@
     }
   }
 
+  /**
+   * 检查分类是否已展开
+   * @param categoryId - 分类ID
+   * @returns 是否展开
+   */
   const isCategoryExpanded = (categoryId: number) => {
     return expandedCategories.value.has(categoryId)
   }
 
+  // 组件挂载时加载数据并自动展开有子分类的项
   onMounted(() => {
     loadFromStorage()
     categories.value.forEach(cat => {
@@ -159,10 +239,15 @@
     })
   })
 
+  // 监听数据变化，自动保存（深度监听）
   watch([totalAmount, categories], () => {
     saveToStorage()
   }, { deep: true })
 
+  /**
+   * 处理金额输入（失焦时）
+   * 确保输入值不小于0
+   */
   const handleAmountInput = (event: Event) => {
     const target = event.target as HTMLInputElement
     const value = parseFloat(target.value) || 0
@@ -174,6 +259,10 @@
     }
   }
 
+  /**
+   * 处理金额输入（实时）
+   * 允许空值和负号输入，但实际值不小于0
+   */
   const handleAmountInputRealTime = (event: Event) => {
     const target = event.target as HTMLInputElement
     const inputValue = target.value.trim()
@@ -187,6 +276,11 @@
     }
   }
 
+  /**
+   * 更新分类名称
+   * @param id - 分类ID
+   * @param name - 新名称
+   */
   const updateCategoryName = (id: number, name: string) => {
     const category = categories.value.find(c => c.id === id)
     if (category) {
@@ -194,6 +288,11 @@
     }
   }
 
+  /**
+   * 更新分类百分比
+   * @param id - 分类ID
+   * @param percentage - 新百分比（自动限制在0-100之间）
+   */
   const updateCategoryPercentage = (id: number, percentage: number) => {
     const category = categories.value.find(c => c.id === id)
     if (category) {
@@ -201,6 +300,10 @@
     }
   }
 
+  /**
+   * 添加新分类
+   * 自动分配颜色并生成唯一ID
+   */
   const addCategory = () => {
     const colors = ['#667eea', '#f093fb', '#4facfe', '#43e97b', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6']
     categories.value.push({
@@ -212,6 +315,10 @@
     })
   }
 
+  /**
+   * 删除分类
+   * @param id - 分类ID
+   */
   const removeCategory = (id: number) => {
     const index = categories.value.findIndex(c => c.id === id)
     if (index > -1) {
@@ -219,6 +326,10 @@
     }
   }
 
+  /**
+   * 添加子分类
+   * @param categoryId - 父分类ID
+   */
   const addSubCategory = (categoryId: number) => {
     const category = categories.value.find(c => c.id === categoryId)
     if (category) {
@@ -227,12 +338,18 @@
         name: '',
         type: 'amount',
         value: 0,
-        billingCycle: 'monthly'  // 默认月度
+        billingCycle: 'monthly'  // 默认月付
       })
+      // 自动展开分类以显示新添加的子分类
       expandedCategories.value.add(categoryId)
     }
   }
 
+  /**
+   * 删除子分类
+   * @param categoryId - 父分类ID
+   * @param subCategoryId - 子分类ID
+   */
   const removeSubCategory = (categoryId: number, subCategoryId: number) => {
     const category = categories.value.find(c => c.id === categoryId)
     if (category) {
@@ -243,6 +360,12 @@
     }
   }
 
+  /**
+   * 更新子分类名称
+   * @param categoryId - 父分类ID
+   * @param subCategoryId - 子分类ID
+   * @param name - 新名称
+   */
   const updateSubCategoryName = (categoryId: number, subCategoryId: number, name: string) => {
     const category = categories.value.find(c => c.id === categoryId)
     if (category) {
@@ -253,6 +376,12 @@
     }
   }
 
+  /**
+   * 更新子分类数值
+   * @param categoryId - 父分类ID
+   * @param subCategoryId - 子分类ID
+   * @param value - 新数值（确保不小于0）
+   */
   const updateSubCategoryValue = (categoryId: number, subCategoryId: number, value: number) => {
     const category = categories.value.find(c => c.id === categoryId)
     if (category) {
@@ -263,12 +392,19 @@
     }
   }
 
+  /**
+   * 更新子分类类型
+   * @param categoryId - 父分类ID
+   * @param subCategoryId - 子分类ID
+   * @param type - 新类型（百分比或固定金额）
+   */
   const updateSubCategoryType = (categoryId: number, subCategoryId: number, type: 'percentage' | 'amount') => {
     const category = categories.value.find(c => c.id === categoryId)
     if (category) {
       const subCategory = category.children.find(sc => sc.id === subCategoryId)
       if (subCategory) {
         subCategory.type = type
+        // 百分比类型时限制最大值为100
         if (type === 'percentage') {
           subCategory.value = Math.min(100, subCategory.value)
         }
@@ -276,6 +412,12 @@
     }
   }
 
+  /**
+   * 更新子分类计费周期
+   * @param categoryId - 父分类ID
+   * @param subCategoryId - 子分类ID
+   * @param billingCycle - 新计费周期
+   */
   const updateSubCategoryBillingCycle = (categoryId: number, subCategoryId: number, billingCycle: 'monthly' | 'quarterly' | 'yearly') => {
     const category = categories.value.find(c => c.id === categoryId)
     if (category) {
@@ -286,23 +428,30 @@
     }
   }
 
+  // 计算器DOM引用，用于导出图片
   const calculatorRef = ref<HTMLElement | null>(null)
 
+  /**
+   * 导出为图片
+   * 使用 html2canvas 将计算器界面转换为PNG图片
+   * 自动替换输入框和下拉框为静态文本以改善导出效果
+   */
   const exportToImage = async () => {
     if (!calculatorRef.value) return
     try {
       const canvas = await html2canvas(calculatorRef.value, {
-        backgroundColor: '#1a1b26',
-        scale: 2,
-        useCORS: true,
-        logging: false,
+        backgroundColor: '#1a1b26',  // 设置背景色
+        scale: 2,  // 提高清晰度
+        useCORS: true,  // 允许跨域图片
+        logging: false,  // 关闭日志
         allowTaint: true,
-        ignoreElements: (element: Element) => element.classList.contains('no-export'),
+        ignoreElements: (element: Element) => element.classList.contains('no-export'),  // 忽略带有 no-export 类的元素
         onclone: (clonedDoc) => {
           const clonedElement = clonedDoc.querySelector('.asset-allocation')
           const originalElement = calculatorRef.value
           if (!clonedElement || !originalElement) return
 
+          // 将输入框替换为静态文本
           const originalInputs = originalElement.querySelectorAll('input')
           const clonedInputs = clonedElement.querySelectorAll('input')
           clonedInputs.forEach((input: Element, i: number) => {
@@ -326,6 +475,7 @@
             htmlInput.parentNode?.replaceChild(span, htmlInput)
           })
 
+          // 将下拉框替换为静态文本
           const originalSelects = originalElement.querySelectorAll('select')
           const clonedSelects = clonedElement.querySelectorAll('select')
           clonedSelects.forEach((select: Element, i: number) => {
@@ -348,6 +498,7 @@
           })
         }
       })
+      // 创建下载链接
       const link = document.createElement('a')
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
       link.download = `资产分配-${timestamp}.png`
@@ -360,6 +511,10 @@
     }
   }
 
+  /**
+   * 复制结果到剪贴板
+   * 生成纯文本格式的分配方案
+   */
   const copyToClipboard = () => {
     let text = `资产分配方案\n总金额：${formatAmount(totalAmount.value)}\n\n`
     allocations.value.forEach(item => {
@@ -417,7 +572,8 @@
           <div v-for="item in allocations" :key="item.id" class="allocation-item">
             <div class="category-header">
               <button v-if="item.childrenAmounts.length > 0" @click="toggleCategory(item.id)" class="collapse-btn">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" :class="{ 'expanded': isCategoryExpanded(item.id) }">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" :class="{ 'expanded': isCategoryExpanded(item.id) }">
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
@@ -831,6 +987,7 @@
       max-height: 0;
       transform: translateY(-10px);
     }
+
     to {
       opacity: 1;
       max-height: 1000px;

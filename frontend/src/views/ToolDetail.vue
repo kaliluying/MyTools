@@ -1,33 +1,54 @@
 <script setup lang="ts">
+  /**
+   * 工具详情页面组件
+   * 显示具体工具的详细内容
+   * 支持动态加载工具组件和入场动画
+   */
   import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import { animate } from 'animejs'
   import { getToolById } from '@/data/tools'
 
+  // 路由实例
   const route = useRoute()
   const router = useRouter()
 
+  /**
+   * 计算属性：根据路由参数获取工具信息
+   */
   const tool = computed(() => getToolById(route.params.id as string))
 
+  /**
+   * 计算属性：动态加载工具组件
+   * 使用异步组件以实现按需加载
+   */
   const ToolComponent = computed(() => {
     if (!tool.value) return null
     return defineAsyncComponent({
       loader: tool.value.loader,
-      delay: 120,
+      delay: 120,  // 延迟120ms显示加载状态
     })
   })
 
+  /**
+   * 返回首页
+   */
   const goBack = () => {
     router.push({ name: 'home' })
   }
 
+  // DOM 引用，用于动画
   const cardRef = ref<HTMLElement | null>(null)
   const headerRef = ref<HTMLElement | null>(null)
   const bodyRef = ref<HTMLElement | null>(null)
   const backButtonRef = ref<HTMLElement | null>(null)
 
+  /**
+   * 组件挂载时执行入场动画
+   * 包含卡片、头部和返回按钮的动画效果
+   */
   onMounted(() => {
-    // 卡片入场动画 - 增强版
+    // 卡片入场动画 - 3D效果
     if (cardRef.value) {
       animate(cardRef.value, {
         opacity: [0, 1],
@@ -39,7 +60,7 @@
       })
     }
 
-    // 头部动画
+    // 头部从左侧滑入
     if (headerRef.value) {
       animate(headerRef.value, {
         opacity: [0, 1],
@@ -50,7 +71,7 @@
       })
     }
 
-    // 返回按钮动画
+    // 返回按钮旋转进入（弹性动画）
     if (backButtonRef.value) {
       animate(backButtonRef.value, {
         opacity: [0, 1],
@@ -63,7 +84,10 @@
     }
   })
 
-  // 监听内容加载完成，添加内容动画
+  /**
+   * 监听工具组件加载状态
+   * 组件加载完成后添加内容淡入动画
+   */
   watch(
     () => ToolComponent.value,
     (newComponent) => {
