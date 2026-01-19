@@ -1,10 +1,28 @@
+/**
+ * 更新日志数据文件
+ * 记录应用的所有版本更新历史
+ */
+
+/**
+ * 更新日志项接口
+ */
 export interface ChangelogItem {
-  version: string
-  date: string
-  type: 'feature' | 'fix' | 'improvement' | 'breaking'
-  items: string[]
+  version: string // 版本号（遵循语义化版本规范）
+  date: string // 发布日期（YYYY-MM-DD格式）
+  type: 'feature' | 'fix' | 'improvement' | 'breaking' // 更新类型
+  items: string[] // 更新内容列表
 }
 
+/**
+ * 更新日志数组
+ * 按时间倒序排列（最新的在最前面）
+ *
+ * 类型说明：
+ * - feature: 新功能
+ * - fix: 错误修复
+ * - improvement: 改进优化
+ * - breaking: 破坏性变更（可能影响现有功能）
+ */
 export const changelog: ChangelogItem[] = [
   {
     version: '1.1.0',
@@ -124,8 +142,17 @@ export const changelog: ChangelogItem[] = [
   },
 ]
 
-export const CURRENT_VERSION = '1.1.0'
+/**
+ * 当前应用版本号
+ * 自动从 changelog 数组的第一项获取（最新版本）
+ * 如果 changelog 为空，默认返回 '0.0.0'
+ */
+export const CURRENT_VERSION = changelog[0]?.version || '0.0.0'
 
+/**
+ * 获取最新的更新日志
+ * @returns 最新的更新日志对象，如果没有则返回null
+ */
 export const getLatestChangelog = (): ChangelogItem | null => {
   return changelog.length > 0 ? changelog[0] : null
 }

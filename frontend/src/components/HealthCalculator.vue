@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, computed, onMounted } from 'vue'
+  import { ref, computed, onMounted, shallowRef } from 'vue'
   import { useMessage } from 'naive-ui'
   import html2canvas from 'html2canvas'
 
@@ -114,14 +114,11 @@
 
   // 平均体脂率（所有可用方法的平均值）
   const bodyFatAverage = computed(() => {
-    const values: number[] = []
-    if (bodyFatByBMI.value > 0) values.push(bodyFatByBMI.value)
-    if (bodyFatByWaist.value > 0) values.push(bodyFatByWaist.value)
-    if (bodyFatByNavy.value > 0) values.push(bodyFatByNavy.value)
-    
+    const values = [bodyFatByBMI.value, bodyFatByWaist.value, bodyFatByNavy.value]
+      .filter(v => v > 0)
+
     if (values.length === 0) return 0
-    const avg = values.reduce((sum, v) => sum + v, 0) / values.length
-    return Math.round(avg * 10) / 10
+    return Math.round(values.reduce((a, b) => a + b, 0) / values.length * 10) / 10
   })
 
   // 使用平均值进行分类
@@ -164,7 +161,7 @@
     bodyFat?: number
   }
 
-  const records = ref<HealthRecord[]>([])
+  const records = shallowRef<HealthRecord[]>([])
   const STORAGE_KEY = 'health_calculator_records'
 
   // 加载历史记录
@@ -174,6 +171,7 @@
       try {
         records.value = JSON.parse(stored)
       } catch (e) {
+        console.error('加载历史记录失败:', e)
         records.value = []
       }
     }
@@ -354,7 +352,7 @@
         <n-space vertical :size="16">
           <div class="result-display">
             <div class="result-value">{{ bmi.toFixed(1) }}</div>
-            <n-tag :type="bmiCategory.color as any" size="large">{{ bmiCategory.text }}</n-tag>
+            <n-tag :type="bmiCategory.color" size="large">{{ bmiCategory.text }}</n-tag>
           </div>
 
           <n-progress
@@ -364,7 +362,7 @@
             :height="20"
           />
 
-          <n-alert :type="bmiCategory.color as any" :bordered="false">
+          <n-alert :type="bmiCategory.color" :bordered="false">
             <template #icon>
               <span style="font-size: 1.2rem">💡</span>
             </template>
@@ -512,7 +510,7 @@
           <div v-if="bodyFatAverage > 0" class="result-display" style="margin-top: 16px">
             <n-text depth="3" style="font-size: 0.95rem">综合评估</n-text>
             <div class="result-value">{{ bodyFatAverage }}%</div>
-            <n-tag :type="bodyFatCategory.color as any" size="large">{{ bodyFatCategory.text }}</n-tag>
+            <n-tag :type="bodyFatCategory.color" size="large">{{ bodyFatCategory.text }}</n-tag>
             <n-text depth="3" style="font-size: 0.85rem; margin-top: 8px">
               基于 {{ [bodyFatByBMI, bodyFatByWaist, bodyFatByNavy].filter(v => v > 0).length }} 种方法的平均值
             </n-text>

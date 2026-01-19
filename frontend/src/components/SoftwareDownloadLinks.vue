@@ -87,7 +87,17 @@
 
   // 打开下载链接
   const openLink = (url: string) => {
-    window.open(url, '_blank', 'noopener,noreferrer')
+    // 验证URL安全性，只允许 http/https 协议
+    try {
+      const parsedUrl = new URL(url)
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        console.warn('不支持的URL协议:', parsedUrl.protocol)
+        return
+      }
+      window.open(url, '_blank', 'noopener,noreferrer')
+    } catch {
+      console.warn('无效的URL:', url)
+    }
   }
 
   // 切换分类
@@ -127,6 +137,14 @@
   const isImageIcon = (icon: string) => {
     return icon.includes('/') || icon.includes('.') || icon.startsWith('http')
   }
+
+  // 图片加载失败的回退处理
+  const handleImageError = (event: Event) => {
+    const img = event.target as HTMLImageElement
+    // 使用内联SVG作为回退图标
+    img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23667eea" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>'
+    img.style.objectFit = 'contain'
+  }
 </script>
 
 <template>
@@ -158,7 +176,7 @@
         <div v-for="software in paginatedSoftware" :key="software.id" class="software-card"
           @click="selectSoftware(software)">
           <div class="software-icon">
-            <img v-if="isImageIcon(software.icon)" :src="software.icon" :alt="software.name" />
+            <img v-if="isImageIcon(software.icon)" :src="software.icon" :alt="software.name" @error="handleImageError" />
             <span v-else>{{ software.icon }}</span>
           </div>
           <h3 class="software-name">{{ software.name }}</h3>
@@ -202,7 +220,7 @@
 
       <div class="detail-header">
         <div class="detail-icon">
-          <img v-if="isImageIcon(selectedSoftware.icon)" :src="selectedSoftware.icon" :alt="selectedSoftware.name" />
+          <img v-if="isImageIcon(selectedSoftware.icon)" :src="selectedSoftware.icon" :alt="selectedSoftware.name" @error="handleImageError" />
           <span v-else>{{ selectedSoftware.icon }}</span>
         </div>
         <div class="detail-title">

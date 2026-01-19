@@ -1,40 +1,88 @@
 <script setup lang="ts">
+  /**
+   * 更新日志弹窗组件
+   * 功能：
+   * 1. 显示最新版本的更新内容
+   * 2. 支持展开查看历史版本
+   * 3. 根据更新类型显示不同标签颜色
+   */
+
   import { computed, ref } from 'vue'
   import type { ChangelogItem } from '@/data/changelog'
   import { changelog as allChangelogs } from '@/data/changelog'
 
+  /**
+   * 组件Props类型定义
+   */
   interface Props {
-    changelog: ChangelogItem
-    show: boolean
+    changelog: ChangelogItem  // 要显示的更新日志对象
+    show: boolean             // 是否显示弹窗
   }
 
+  // 接收父组件传入的props
   const props = defineProps<Props>()
 
+  /**
+   * 组件事件定义
+   * update:show - 双向绑定show状态
+   * close - 弹窗关闭时触发
+   */
   const emit = defineEmits<{
     'update:show': [value: boolean]
     close: []
   }>()
 
+  // 是否展开历史版本列表
   const showHistory = ref(false)
 
-  const typeMap = {
-    feature: { text: '新功能', color: 'success' },
-    fix: { text: '修复', color: 'error' },
-    improvement: { text: '改进', color: 'info' },
-    breaking: { text: '重大变更', color: 'warning' },
+  /**
+   * 更新类型映射表
+   * 将type映射为显示文本和颜色
+   */
+  const typeMap: Record<string, { text: string; color: 'success' | 'error' | 'info' | 'warning' }> = {
+    feature: { text: '新功能', color: 'success' },      // 绿色
+    fix: { text: '修复', color: 'error' },              // 红色
+    improvement: { text: '改进', color: 'info' },       // 蓝色
+    breaking: { text: '重大变更', color: 'warning' },   // 黄色
   }
 
+  /**
+   * 计算当前更新日志的类型信息（响应式）
+   * 如果type不存在于映射表中，默认使用feature类型
+   */
   const typeInfo = computed(() => typeMap[props.changelog.type] || typeMap.feature)
 
+  /**
+   * 获取指定类型的类型信息（用于历史版本）
+   * @param type - 更新类型字符串
+   * @returns 类型信息对象（包含文本和颜色）
+   */
   const getTypeInfo = (type: string) => typeMap[type as keyof typeof typeMap] || typeMap.feature
 
+  /**
+   * 处理弹窗关闭
+   * 触发两个事件：
+   * 1. 更新show状态（用于v-model双向绑定）
+   * 2. 触发close事件（让父组件执行关闭后的逻辑）
+   */
   const handleClose = () => {
     emit('update:show', false)
     emit('close')
   }
 
+  /**
+   * 切换历史版本展开/收起状态
+   */
   const toggleHistory = () => {
     showHistory.value = !showHistory.value
+  }
+
+  /**
+   * 处理弹窗显示状态更新
+   * @param value - 新的显示状态
+   */
+  const handleShowUpdate = (value: boolean) => {
+    emit('update:show', value)
   }
 </script>
 
@@ -43,12 +91,12 @@
     :bordered="false" :segmented="{
       content: true,
       footer: 'soft',
-    }" @update:show="(val: boolean) => emit('update:show', val)">
+    }" @update:show="handleShowUpdate">
     <div class="changelog-content">
       <div class="version-header">
         <div style="display: flex; align-items: center; gap: 0.5rem">
           <n-h2 style="margin: 0">v{{ changelog.version }}</n-h2>
-          <n-tag :type="typeInfo.color as any" size="small">{{ typeInfo.text }}</n-tag>
+          <n-tag :type="typeInfo.color" size="small">{{ typeInfo.text }}</n-tag>
         </div>
         <n-text depth="3" style="font-size: 0.9rem">{{ changelog.date }}</n-text>
       </div>
@@ -57,7 +105,7 @@
 
       <ul class="changelog-list">
         <li v-for="(item, index) in changelog.items" :key="index" class="changelog-item">
-          {{ item }}
+          <span>{{ item }}</span>
         </li>
       </ul>
 
@@ -74,7 +122,7 @@
               <div class="history-header">
                 <div style="display: flex; align-items: center; gap: 0.5rem">
                   <n-text strong style="font-size: 1.1rem">v{{ item.version }}</n-text>
-                  <n-tag :type="getTypeInfo(item.type).color as any" size="tiny">
+                  <n-tag :type="getTypeInfo(item.type).color" size="tiny">
                     {{ getTypeInfo(item.type).text }}
                   </n-tag>
                 </div>
@@ -82,7 +130,7 @@
               </div>
               <ul class="history-changelog-list">
                 <li v-for="(change, idx) in item.items" :key="idx" class="history-changelog-item">
-                  {{ change }}
+                  <span>{{ change }}</span>
                 </li>
               </ul>
             </div>

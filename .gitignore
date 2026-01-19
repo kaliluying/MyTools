@@ -30,7 +30,10 @@ coverage
 *.tsbuildinfo
 .kiro/*
 .cursor/*
+.claude/*
 
 .vscode/*
 
 dist.zip
+CLAUDE.md
+PixPin_2025-12-28_22-58-50.png

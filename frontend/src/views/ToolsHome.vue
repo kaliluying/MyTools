@@ -57,6 +57,62 @@
   })
 
   /**
+   * 处理卡片悬停事件
+   * @param e - 鼠标事件
+   */
+  const handleCardMouseEnter = (e: MouseEvent) => {
+    const card = e.currentTarget as HTMLElement
+    const icon = card.querySelector('.tool-icon') as HTMLElement
+
+    // 卡片悬停动画 - 增强版
+    animate(card, {
+      scale: 1.05,
+      translateY: -12,
+      rotateY: 5,
+      duration: 400,
+      ease: 'easeOutQuad',
+    })
+
+    // 图标悬停动画
+    if (icon) {
+      animate(icon, {
+        scale: 1.15,
+        rotate: [0, 10, -5, 0],
+        duration: 500,
+        ease: 'easeOutElastic(1, .6)',
+      })
+    }
+  }
+
+  /**
+   * 处理卡片离开事件
+   * @param e - 鼠标事件
+   */
+  const handleCardMouseLeave = (e: MouseEvent) => {
+    const card = e.currentTarget as HTMLElement
+    const icon = card.querySelector('.tool-icon') as HTMLElement
+
+    // 卡片离开动画
+    animate(card, {
+      scale: 1,
+      translateY: 0,
+      rotateY: 0,
+      duration: 400,
+      ease: 'easeOutQuad',
+    })
+
+    // 图标恢复动画
+    if (icon) {
+      animate(icon, {
+        scale: 1,
+        rotate: 0,
+        duration: 400,
+        ease: 'easeOutQuad',
+      })
+    }
+  }
+
+  /**
    * 处理卡片点击事件
    * 添加点击反馈动画后跳转
    * @param e - 点击事件
@@ -80,58 +136,11 @@
   <div class="tools-home">
     <n-grid :cols="'1 s:2 m:3'" :x-gap="20" :y-gap="20" responsive="screen">
       <n-grid-item v-for="(tool, index) in tools" :key="tool.id"
-        :ref="(el: any) => { cardRefs[index] = el as HTMLElement }">
-        <n-card class="tool-card" hoverable @click="handleCardClick($event, tool.id)" @mouseenter="
-          (e: MouseEvent) => {
-            const card = e.currentTarget as HTMLElement
-            const icon = card.querySelector('.tool-icon') as HTMLElement
-
-            // 卡片悬停动画 - 增强版
-            animate(card, {
-              scale: 1.05,
-              translateY: -12,
-              rotateY: 5,
-              duration: 400,
-              ease: 'easeOutQuad',
-            })
-
-            // 图标悬停动画
-            if (icon) {
-              animate(icon, {
-                scale: 1.15,
-                rotate: [0, 10, -5, 0],
-                duration: 500,
-                ease: 'easeOutElastic(1, .6)',
-              })
-            }
-          }
-        " @mouseleave="
-          (e: MouseEvent) => {
-            const card = e.currentTarget as HTMLElement
-            const icon = card.querySelector('.tool-icon') as HTMLElement
-
-            // 卡片离开动画
-            animate(card, {
-              scale: 1,
-              translateY: 0,
-              rotateY: 0,
-              duration: 400,
-              ease: 'easeOutQuad',
-            })
-
-            // 图标恢复动画
-            if (icon) {
-              animate(icon, {
-                scale: 1,
-                rotate: 0,
-                duration: 400,
-                ease: 'easeOutQuad',
-              })
-            }
-          }
-        ">
+        :ref="(el: any) => { if (el) cardRefs[index] = el as HTMLElement }">
+        <n-card class="tool-card" hoverable @click="handleCardClick($event, tool.id)"
+          @mouseenter="handleCardMouseEnter" @mouseleave="handleCardMouseLeave">
           <div class="tool-content">
-            <div :ref="(el: any) => { iconRefs[index] = el as HTMLElement }" class="tool-icon">
+            <div :ref="(el) => { if (el) iconRefs[index] = el as HTMLElement }" class="tool-icon">
               {{ tool.icon }}
             </div>
             <n-h3 class="tool-name">{{ tool.name }}</n-h3>

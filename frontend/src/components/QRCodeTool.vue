@@ -1,7 +1,11 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue'
+  import { ref, watch, computed } from 'vue'
+  import { useMessage } from 'naive-ui'
   import QRCode from 'qrcode'
   import jsQR from 'jsqr'
+
+  // Naive UI 消息提示
+  const message = useMessage()
 
   // 模式：生成或解析
   const mode = ref<'generate' | 'decode'>('generate')
@@ -83,13 +87,15 @@
 
     try {
       const response = await fetch(qrCodeDataUrl.value)
+      if (!response.ok) throw new Error('Failed to fetch image')
       const blob = await response.blob()
       await navigator.clipboard.write([
         new ClipboardItem({ 'image/png': blob })
       ])
-      // 可以添加提示，但为了简洁，这里省略
+      message.success('已复制到剪贴板')
     } catch (error) {
       console.error('复制失败:', error)
+      message.error('复制失败，请重试')
     }
   }
 
@@ -163,8 +169,10 @@
     if (decodedText.value) {
       try {
         await navigator.clipboard.writeText(decodedText.value)
+        message.success('已复制到剪贴板')
       } catch (error) {
         console.error('复制失败:', error)
+        message.error('复制失败，请重试')
       }
     }
   }
@@ -206,6 +214,9 @@
     if (isPhoneNumber(inputText.value)) return '📱 手机号'
     return '📝 文本'
   }
+
+  // 使用计算属性缓存输入类型，避免模板中重复调用
+  const inputTypeHint = computed(() => getInputType())
 </script>
 
 <template>
@@ -231,7 +242,7 @@
         <div class="section-title">输入内容</div>
         <div class="input-wrapper">
           <textarea v-model="inputText" class="text-input" placeholder="输入文本、链接或手机号..." rows="4"></textarea>
-          <div v-if="getInputType()" class="input-type-hint">{{ getInputType() }}</div>
+          <div v-if="inputTypeHint" class="input-type-hint">{{ inputTypeHint }}</div>
         </div>
       </div>
 

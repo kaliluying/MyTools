@@ -5,46 +5,15 @@
    * 支持百分比和固定金额两种分配方式
    * 支持多种计费周期（月付/季付/年付）
    */
-  import { ref, computed, watch, onMounted } from 'vue'
+  import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
   import html2canvas from 'html2canvas'
+  import type { Category, SubCategory } from '@/types/asset'
 
   // LocalStorage 存储键名
   const STORAGE_KEY = 'asset-allocation-data'
 
   // 总金额（响应式）
   const totalAmount = ref(0)
-
-  /**
-   * 子分类接口定义
-   * @property id - 唯一标识符
-   * @property name - 子分类名称
-   * @property type - 分配类型：百分比或固定金额
-   * @property value - 分配值
-   * @property billingCycle - 计费周期（可选）
-   */
-  interface SubCategory {
-    id: number
-    name: string
-    type: 'percentage' | 'amount'
-    value: number
-    billingCycle?: 'monthly' | 'quarterly' | 'yearly'
-  }
-
-  /**
-   * 主分类接口定义
-   * @property id - 唯一标识符
-   * @property name - 分类名称
-   * @property percentage - 分配百分比
-   * @property color - 显示颜色
-   * @property children - 子分类数组
-   */
-  interface Category {
-    id: number
-    name: string
-    percentage: number
-    color: string
-    children: SubCategory[]
-  }
 
   // 默认分类配置
   const defaultCategories: Category[] = [
@@ -62,6 +31,22 @@
   let subCategoryNextId = 1
   // 展开的分类集合
   const expandedCategories = ref<Set<number>>(new Set())
+
+  /**
+   * 查找分类
+   * @param id - 分类ID
+   * @returns 分类对象或undefined
+   */
+  const findCategory = (id: number) => categories.value.find(c => c.id === id)
+
+  /**
+   * 查找子分类
+   * @param category - 父分类对象
+   * @param subId - 子分类ID
+   * @returns 子分类对象或undefined
+   */
+  const findSubCategory = (category: Category, subId: number) =>
+    category.children.find(sc => sc.id === subId)
 
   /**
    * 计算分类的金额
@@ -150,22 +135,30 @@
     return `${amount.toFixed(2)} 元`
   }
 
+  // 存储防抖定时器
+  let saveTimer: ReturnType<typeof setTimeout> | null = null
+
   /**
-   * 保存数据到 LocalStorage
-   * 包含总金额、分类数据和ID生成器状态
+   * 防抖保存数据到 LocalStorage
+   * 避免频繁保存导致的性能问题
    */
   const saveToStorage = () => {
-    try {
-      const data = {
-        totalAmount: totalAmount.value,
-        categories: categories.value,
-        categoryNextId,
-        subCategoryNextId
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-    } catch (error) {
-      console.error('保存失败:', error)
+    if (saveTimer) {
+      clearTimeout(saveTimer)
     }
+    saveTimer = setTimeout(() => {
+      try {
+        const data = {
+          totalAmount: totalAmount.value,
+          categories: categories.value,
+          categoryNextId,
+          subCategoryNextId
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+      } catch (error) {
+        console.error('保存失败:', error)
+      }
+    }, 500) // 防抖延迟500ms
   }
 
   /**
@@ -244,6 +237,14 @@
     saveToStorage()
   }, { deep: true })
 
+  // 组件卸载时清理防抖定时器
+  onUnmounted(() => {
+    if (saveTimer) {
+      clearTimeout(saveTimer)
+      saveTimer = null
+    }
+  })
+
   /**
    * 处理金额输入（失焦时）
    * 确保输入值不小于0
@@ -282,10 +283,8 @@
    * @param name - 新名称
    */
   const updateCategoryName = (id: number, name: string) => {
-    const category = categories.value.find(c => c.id === id)
-    if (category) {
-      category.name = name
-    }
+    const category = findCategory(id)
+    if (category) category.name = name
   }
 
   /**
@@ -294,10 +293,8 @@
    * @param percentage - 新百分比（自动限制在0-100之间）
    */
   const updateCategoryPercentage = (id: number, percentage: number) => {
-    const category = categories.value.find(c => c.id === id)
-    if (category) {
-      category.percentage = Math.max(0, Math.min(100, percentage))
-    }
+    const category = findCategory(id)
+    if (category) category.percentage = Math.max(0, Math.min(100, percentage))
   }
 
   /**
@@ -321,9 +318,7 @@
    */
   const removeCategory = (id: number) => {
     const index = categories.value.findIndex(c => c.id === id)
-    if (index > -1) {
-      categories.value.splice(index, 1)
-    }
+    if (index > -1) categories.value.splice(index, 1)
   }
 
   /**
@@ -331,7 +326,7 @@
    * @param categoryId - 父分类ID
    */
   const addSubCategory = (categoryId: number) => {
-    const category = categories.value.find(c => c.id === categoryId)
+    const category = findCategory(categoryId)
     if (category) {
       category.children.push({
         id: subCategoryNextId++,
@@ -351,12 +346,10 @@
    * @param subCategoryId - 子分类ID
    */
   const removeSubCategory = (categoryId: number, subCategoryId: number) => {
-    const category = categories.value.find(c => c.id === categoryId)
+    const category = findCategory(categoryId)
     if (category) {
       const index = category.children.findIndex(sc => sc.id === subCategoryId)
-      if (index > -1) {
-        category.children.splice(index, 1)
-      }
+      if (index > -1) category.children.splice(index, 1)
     }
   }
 
@@ -367,13 +360,9 @@
    * @param name - 新名称
    */
   const updateSubCategoryName = (categoryId: number, subCategoryId: number, name: string) => {
-    const category = categories.value.find(c => c.id === categoryId)
-    if (category) {
-      const subCategory = category.children.find(sc => sc.id === subCategoryId)
-      if (subCategory) {
-        subCategory.name = name
-      }
-    }
+    const category = findCategory(categoryId)
+    const subCategory = category && findSubCategory(category, subCategoryId)
+    if (subCategory) subCategory.name = name
   }
 
   /**
@@ -383,13 +372,9 @@
    * @param value - 新数值（确保不小于0）
    */
   const updateSubCategoryValue = (categoryId: number, subCategoryId: number, value: number) => {
-    const category = categories.value.find(c => c.id === categoryId)
-    if (category) {
-      const subCategory = category.children.find(sc => sc.id === subCategoryId)
-      if (subCategory) {
-        subCategory.value = Math.max(0, value)
-      }
-    }
+    const category = findCategory(categoryId)
+    const subCategory = category && findSubCategory(category, subCategoryId)
+    if (subCategory) subCategory.value = Math.max(0, value)
   }
 
   /**
@@ -399,15 +384,13 @@
    * @param type - 新类型（百分比或固定金额）
    */
   const updateSubCategoryType = (categoryId: number, subCategoryId: number, type: 'percentage' | 'amount') => {
-    const category = categories.value.find(c => c.id === categoryId)
-    if (category) {
-      const subCategory = category.children.find(sc => sc.id === subCategoryId)
-      if (subCategory) {
-        subCategory.type = type
-        // 百分比类型时限制最大值为100
-        if (type === 'percentage') {
-          subCategory.value = Math.min(100, subCategory.value)
-        }
+    const category = findCategory(categoryId)
+    const subCategory = category && findSubCategory(category, subCategoryId)
+    if (subCategory) {
+      subCategory.type = type
+      // 百分比类型时限制最大值为100
+      if (type === 'percentage') {
+        subCategory.value = Math.min(100, subCategory.value)
       }
     }
   }
@@ -419,13 +402,9 @@
    * @param billingCycle - 新计费周期
    */
   const updateSubCategoryBillingCycle = (categoryId: number, subCategoryId: number, billingCycle: 'monthly' | 'quarterly' | 'yearly') => {
-    const category = categories.value.find(c => c.id === categoryId)
-    if (category) {
-      const subCategory = category.children.find(sc => sc.id === subCategoryId)
-      if (subCategory) {
-        subCategory.billingCycle = billingCycle
-      }
-    }
+    const category = findCategory(categoryId)
+    const subCategory = category && findSubCategory(category, subCategoryId)
+    if (subCategory) subCategory.billingCycle = billingCycle
   }
 
   // 计算器DOM引用，用于导出图片
@@ -624,8 +603,8 @@
                 <span class="sub-category-amount">{{ formatAmount(child.amount) }}/月</span>
                 <button @click="removeSubCategory(item.id, child.id)" class="remove-sub-btn">删除</button>
               </div>
-              <button @click="addSubCategory(item.id)" class="add-sub-category-btn">+ 添加子分类</button>
             </div>
+            <button @click="addSubCategory(item.id)" class="add-sub-category-btn">+ 添加子分类</button>
             <div v-if="item.childrenAmounts.length > 0" class="category-summary">
               <div class="spent-amount">
                 <span class="spent-label">花费：</span>

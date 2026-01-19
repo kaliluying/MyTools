@@ -1,79 +1,144 @@
 <script setup lang="ts">
+  /**
+   * Hash计算器组件
+   * 功能：
+   * 1. 支持文本和文件的哈希值计算
+   * 2. 支持多种哈希算法（SHA-1、SHA-256、SHA-384、SHA-512）
+   * 3. 支持哈希值比对
+   * 4. 使用浏览器原生Crypto API，安全可靠
+   */
+
   import { ref } from 'vue'
 
-  // 支持的哈希算法
+  /**
+   * 支持的哈希算法列表
+   * SHA（Secure Hash Algorithm）是安全散列算法
+   * 数字越大，安全性越高，计算也越慢
+   */
   const hashAlgorithms = [
-    { value: 'SHA-1', name: 'SHA-1', icon: '🔐' },
-    { value: 'SHA-256', name: 'SHA-256', icon: '🔒' },
-    { value: 'SHA-384', name: 'SHA-384', icon: '🛡️' },
-    { value: 'SHA-512', name: 'SHA-512', icon: '🔑' }
+    { value: 'SHA-1', name: 'SHA-1', icon: '🔐' },      // 160位，较旧，不推荐用于安全场景
+    { value: 'SHA-256', name: 'SHA-256', icon: '🔒' },  // 256位，常用，安全性好
+    { value: 'SHA-384', name: 'SHA-384', icon: '🛡️' },  // 384位
+    { value: 'SHA-512', name: 'SHA-512', icon: '🔑' }   // 512位，最安全
   ]
 
-  // 响应式状态
-  const inputText = ref('')
-  const selectedAlgorithm = ref('SHA-256')
-  const hashResult = ref('')
-  const isCalculating = ref(false)
-  const inputMode = ref<'text' | 'file'>('text')
-  const selectedFile = ref<File | null>(null)
-  const fileName = ref('')
-  const compareHash = ref('') // 用于比较的哈希值
+  // ===== 响应式状态 =====
+  const inputText = ref('')                              // 用户输入的文本
+  const selectedAlgorithm = ref('SHA-256')               // 选中的算法（默认SHA-256）
+  const hashResult = ref('')                             // 计算结果
+  const isCalculating = ref(false)                       // 是否正在计算（用于显示加载状态）
+  const inputMode = ref<'text' | 'file'>('text')        // 输入模式（文本或文件）
+  const selectedFile = ref<File | null>(null)            // 选中的文件对象
+  const fileName = ref('')                               // 文件名
+  const compareHash = ref('')                            // 用于比较的哈希值
 
-  // 将 ArrayBuffer 转换为十六进制字符串
+  /**
+   * 将ArrayBuffer转换为十六进制字符串
+   * 
+   * 工作原理：
+   * 1. 将ArrayBuffer转为Uint8Array（字节数组）
+   * 2. 将每个字节（0-255）转换为两位十六进制数（00-ff）
+   * 3. 拼接所有十六进制数成一个字符串
+   * 
+   * @param buffer - 原始字节数据
+   * @returns 十六进制字符串
+   * 
+   * 示例：[255, 16] → "ff10"
+   */
   const arrayBufferToHex = (buffer: ArrayBuffer): string => {
-    const bytes = new Uint8Array(buffer)
-    return Array.from(bytes)
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('')
+    const bytes = new Uint8Array(buffer)  // 转换为字节数组
+    return Array.from(bytes)              // 转为普通数组
+      .map(b => b.toString(16).padStart(2, '0'))  // 转十六进制并补零
+      .join('')                           // 拼接
   }
 
-  // 计算文本的哈希值
+  /**
+   * 计算文本的哈希值
+   * 
+   * 流程：
+   * 1. 将文本字符串编码为字节数组（UTF-8编码）
+   * 2. 使用Web Crypto API计算哈希值
+   * 3. 将结果转为十六进制字符串
+   * 
+   * @param text - 要计算的文本
+   * @param algorithm - 哈希算法名称
+   * @returns 哈希值（十六进制字符串）
+   */
   const calculateTextHash = async (text: string, algorithm: string): Promise<string> => {
-    const encoder = new TextEncoder()
-    const data = encoder.encode(text)
+    const encoder = new TextEncoder()  // 文本编码器（将字符串转为字节）
+    const data = encoder.encode(text)  // 编码文本为Uint8Array
+    
+    // 使用浏览器原生Crypto API计算哈希
+    // crypto.subtle.digest 返回 ArrayBuffer
     const hashBuffer = await crypto.subtle.digest(algorithm, data)
+    
     return arrayBufferToHex(hashBuffer)
   }
 
-  // 计算文件的哈希值
+  /**
+   * 计算文件的哈希值
+   * 
+   * 流程：
+   * 1. 使用FileReader读取文件内容为ArrayBuffer
+   * 2. 使用Web Crypto API计算哈希值
+   * 3. 将结果转为十六进制字符串
+   * 
+   * @param file - 要计算的文件对象
+   * @param algorithm - 哈希算法名称
+   * @returns Promise包装的哈希值
+   */
   const calculateFileHash = async (file: File, algorithm: string): Promise<string> => {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader()
+      const reader = new FileReader()  // 文件读取器
 
+      // 文件读取成功时的回调
       reader.onload = async (event) => {
         try {
+          // event.target.result 包含文件的ArrayBuffer数据
           const arrayBuffer = event.target?.result as ArrayBuffer
+          
+          // 计算哈希值
           const hashBuffer = await crypto.subtle.digest(algorithm, arrayBuffer)
+          
+          // 转为十六进制字符串并返回
           resolve(arrayBufferToHex(hashBuffer))
         } catch (error) {
           reject(error)
         }
       }
 
+      // 文件读取失败时的回调
       reader.onerror = () => {
         reject(new Error('文件读取失败'))
       }
 
+      // 开始读取文件（以ArrayBuffer格式）
       reader.readAsArrayBuffer(file)
     })
   }
 
-  // 计算哈希值
+  /**
+   * 计算哈希值的主函数
+   * 根据当前模式（文本/文件）调用对应的计算函数
+   */
   const calculateHash = async () => {
+    // 文本模式：检查是否有输入
     if (inputMode.value === 'text' && !inputText.value.trim()) {
       hashResult.value = ''
       return
     }
 
+    // 文件模式：检查是否选择了文件
     if (inputMode.value === 'file' && !selectedFile.value) {
       hashResult.value = ''
       return
     }
 
     try {
-      isCalculating.value = true
-      hashResult.value = ''
+      isCalculating.value = true  // 显示加载状态
+      hashResult.value = ''       // 清空旧结果
 
+      // 根据模式调用对应的计算函数
       if (inputMode.value === 'text') {
         hashResult.value = await calculateTextHash(inputText.value, selectedAlgorithm.value)
       } else if (selectedFile.value) {
@@ -83,66 +148,94 @@
       console.error('计算哈希值失败:', error)
       hashResult.value = '计算失败，请重试'
     } finally {
-      isCalculating.value = false
+      isCalculating.value = false  // 隐藏加载状态
     }
   }
 
-  // 处理文件选择
+  /**
+   * 处理文件选择事件
+   * 当用户通过<input type="file">选择文件时触发
+   */
   const handleFileSelect = (event: Event) => {
     const target = event.target as HTMLInputElement
     if (target.files && target.files[0]) {
-      selectedFile.value = target.files[0]
-      fileName.value = selectedFile.value.name
-      hashResult.value = ''
+      selectedFile.value = target.files[0]  // 保存文件对象
+      fileName.value = selectedFile.value.name  // 保存文件名
+      hashResult.value = ''  // 清空旧结果
     }
   }
 
-  // 清除文件
+  /**
+   * 清除已选择的文件
+   */
   const clearFile = () => {
     selectedFile.value = null
     fileName.value = ''
     hashResult.value = ''
   }
 
-  // 复制哈希结果
+  /**
+   * 复制哈希结果到剪贴板
+   * 使用浏览器的Clipboard API
+   */
   const copyHash = async () => {
     if (hashResult.value) {
       try {
         await navigator.clipboard.writeText(hashResult.value)
-        // 可以添加一个提示，但为了简洁，这里省略
+        // 复制成功提示
+        console.log('已复制到剪贴板')
       } catch (error) {
         console.error('复制失败:', error)
+        // 复制失败提示
+        console.warn('复制到剪贴板失败，请手动选择文本复制')
       }
     }
   }
 
-  // 切换输入模式时自动计算
+  /**
+   * 切换输入模式（文本/文件）
+   */
   const switchMode = (mode: 'text' | 'file') => {
     inputMode.value = mode
-    hashResult.value = ''
+    hashResult.value = ''  // 清空结果
   }
 
-  // 监听输入变化，自动计算（防抖）
+  /**
+   * 防抖处理输入变化
+   * 
+   * 防抖（Debounce）：
+   * 用户连续输入时，只在停止输入500ms后才执行计算
+   * 避免每次按键都计算，提高性能
+   */
   let calculateTimer: ReturnType<typeof setTimeout> | null = null
   const onInputChange = () => {
+    // 如果有待执行的计算，先取消
     if (calculateTimer) {
       clearTimeout(calculateTimer)
     }
+    
+    // 设置新的延迟计算
     calculateTimer = setTimeout(() => {
       calculateHash()
-    }, 500) // 500ms 防抖
+    }, 500)  // 500ms延迟
   }
 
-  // 监听算法变化
+  /**
+   * 算法改变时重新计算
+   */
   const onAlgorithmChange = () => {
-    if (inputMode.value === 'text' && inputText.value.trim()) {
-      calculateHash()
-    } else if (inputMode.value === 'file' && selectedFile.value) {
-      calculateHash()
-    }
+    const hasInput = inputMode.value === 'text'
+      ? inputText.value.trim()
+      : selectedFile.value
+    if (hasInput) calculateHash()
   }
 
-  // 比较哈希值是否相等（不区分大小写）
+  /**
+   * 比较两个哈希值是否相等
+   * 不区分大小写
+   * 
+   * @returns true-相等, false-不等, null-未输入完整
+   */
   const isHashEqual = (): boolean | null => {
     if (!hashResult.value || !compareHash.value.trim()) {
       return null

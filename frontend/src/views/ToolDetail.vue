@@ -37,6 +37,34 @@
     router.push({ name: 'home' })
   }
 
+  /**
+   * 返回按钮悬停动画
+   * @param e - 鼠标事件
+   */
+  const handleBackButtonEnter = (e: MouseEvent) => {
+    const target = e.currentTarget as HTMLElement
+    animate(target, {
+      translateX: -5,
+      scale: 1.1,
+      duration: 200,
+      ease: 'easeOutQuad',
+    })
+  }
+
+  /**
+   * 返回按钮离开动画
+   * @param e - 鼠标事件
+   */
+  const handleBackButtonLeave = (e: MouseEvent) => {
+    const target = e.currentTarget as HTMLElement
+    animate(target, {
+      translateX: 0,
+      scale: 1,
+      duration: 200,
+      ease: 'easeOutQuad',
+    })
+  }
+
   // DOM 引用，用于动画
   const cardRef = ref<HTMLElement | null>(null)
   const headerRef = ref<HTMLElement | null>(null)
@@ -109,25 +137,8 @@
   <n-card ref="cardRef" class="tool-detail">
     <template #header>
       <div ref="headerRef" class="tool-header">
-        <n-button ref="backButtonRef" quaternary @click="goBack" @mouseenter="
-          (e: MouseEvent) => {
-            animate(e.currentTarget as HTMLElement, {
-              translateX: -5,
-              scale: 1.1,
-              duration: 200,
-              ease: 'easeOutQuad',
-            })
-          }
-        " @mouseleave="
-          (e: MouseEvent) => {
-            animate(e.currentTarget as HTMLElement, {
-              translateX: 0,
-              scale: 1,
-              duration: 200,
-              ease: 'easeOutQuad',
-            })
-          }
-        ">
+        <n-button ref="backButtonRef" quaternary @click="goBack"
+          @mouseenter="handleBackButtonEnter" @mouseleave="handleBackButtonLeave">
           <template #icon>
             <n-icon>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"

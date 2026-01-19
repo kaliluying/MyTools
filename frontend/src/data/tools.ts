@@ -1,12 +1,30 @@
+/**
+ * 工具定义数据文件
+ * 管理所有工具的基本信息和组件加载方式
+ */
+
 import type { Component } from 'vue'
+
+/**
+ * 工具定义接口
+ * 描述每个工具的基本信息
+ */
 export interface ToolDefinition {
-  id: string
-  name: string
-  description: string
-  icon: string
-  loader: () => Promise<{ default: Component }>
+  id: string                                      // 工具唯一标识符（用于URL路由）
+  name: string                                    // 工具显示名称
+  description: string                             // 工具简短描述
+  icon: string                                    // 工具图标（emoji）
+  loader: () => Promise<{ default: Component }>  // 组件异步加载函数（实现代码分割）
 }
 
+/**
+ * 工具列表
+ * 所有可用工具的配置数组
+ * 
+ * 说明：
+ * - loader使用动态import实现按需加载，减少首屏加载时间
+ * - 只有用户打开某个工具时，才会加载对应的组件代码
+ */
 export const tools: ToolDefinition[] = [
   {
     id: 'ffmpeg',
@@ -66,5 +84,10 @@ export const tools: ToolDefinition[] = [
   },
 ]
 
+/**
+ * 根据ID查找工具
+ * @param id - 工具ID
+ * @returns 找到的工具对象，找不到返回undefined
+ */
 export const getToolById = (id: string): ToolDefinition | undefined =>
   tools.find((tool) => tool.id === id)
