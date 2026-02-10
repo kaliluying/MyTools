@@ -31,6 +31,8 @@
   const selectedFile = ref<File | null>(null)            // 选中的文件对象
   const fileName = ref('')                               // 文件名
   const compareHash = ref('')                            // 用于比较的哈希值
+  const progress = ref(0)                                // 文件处理进度
+  const hashWorker: Worker | null = null                   // Web Worker实例
 
   /**
    * 将ArrayBuffer转换为十六进制字符串
@@ -76,44 +78,65 @@
   }
 
   /**
-   * 计算文件的哈希值
-   * 
+   * 计算文件的哈希值（使用 Web Worker）
+   *
    * 流程：
-   * 1. 使用FileReader读取文件内容为ArrayBuffer
-   * 2. 使用Web Crypto API计算哈希值
-   * 3. 将结果转为十六进制字符串
-   * 
+   * 1. 创建/获取 Web Worker 实例
+   * 2. 通过 postMessage 发送文件数据
+   * 3. 接收 Worker 返回的哈希值
+   *
    * @param file - 要计算的文件对象
    * @param algorithm - 哈希算法名称
    * @returns Promise包装的哈希值
    */
   const calculateFileHash = async (file: File, algorithm: string): Promise<string> => {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader()  // 文件读取器
+      // 创建 Worker（使用 Blob URL 方式）
+      const workerCode = `
+        const arrayBufferToHex = (buffer) => {
+          const bytes = new Uint8Array(buffer)
+          return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('')
+        }
 
-      // 文件读取成功时的回调
-      reader.onload = async (event) => {
-        try {
-          // event.target.result 包含文件的ArrayBuffer数据
-          const arrayBuffer = event.target?.result as ArrayBuffer
-          
-          // 计算哈希值
-          const hashBuffer = await crypto.subtle.digest(algorithm, arrayBuffer)
-          
-          // 转为十六进制字符串并返回
-          resolve(arrayBufferToHex(hashBuffer))
-        } catch (error) {
-          reject(error)
+        self.onmessage = async (event) => {
+          const { type, algorithm, file } = event.data
+          if (type === 'calculate') {
+            try {
+              const arrayBuffer = await file.arrayBuffer()
+              const hashBuffer = await crypto.subtle.digest(algorithm, arrayBuffer)
+              self.postMessage({ type: 'complete', hash: arrayBufferToHex(hashBuffer) })
+            } catch (error) {
+              self.postMessage({ type: 'error', error: error.message })
+            }
+          }
+        }
+      `
+      const blob = new Blob([workerCode], { type: 'application/javascript' })
+      const workerUrl = URL.createObjectURL(blob)
+      const worker = new Worker(workerUrl)
+
+      worker.onmessage = (event) => {
+        const { type, hash, error } = event.data
+        URL.revokeObjectURL(workerUrl)
+
+        if (type === 'complete') {
+          resolve(hash)
+        } else if (type === 'error') {
+          reject(new Error(error))
         }
       }
 
-      // 文件读取失败时的回调
-      reader.onerror = () => {
-        reject(new Error('文件读取失败'))
+      worker.onerror = (error) => {
+        URL.revokeObjectURL(workerUrl)
+        reject(error)
       }
 
-      // 开始读取文件（以ArrayBuffer格式）
-      reader.readAsArrayBuffer(file)
+      // 发送文件数据到 Worker
+      worker.postMessage({
+        type: 'calculate',
+        algorithm,
+        file
+      })
     })
   }
 
