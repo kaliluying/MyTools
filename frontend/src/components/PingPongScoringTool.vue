@@ -5,11 +5,17 @@
     <div class="game-info">
       <div class="match-info">
         <span>比赛模式：</span>
-        <select v-model="matchMode" @change="changeMatchMode">
-          <option value="3">3局2胜</option>
-          <option value="5">5局3胜</option>
-          <option value="7">7局4胜</option>
-        </select>
+        <NSelect
+          v-model:value="matchMode"
+          :options="[
+            { label: '3局2胜', value: '3' },
+            { label: '5局3胜', value: '5' },
+            { label: '7局4胜', value: '7' }
+          ]"
+          size="small"
+          style="width: 120px"
+          @update:value="changeMatchMode"
+        />
       </div>
       <div class="match-info">
         <span>当前局数：</span>
@@ -28,13 +34,17 @@
         serving: !gameWon && currentServer === 1
       }">
         <div class="player-name">
-          <input type="text" v-model="player1Name"
-            style="background: transparent; border: none; text-align: center; font-size: 1em; font-weight: bold; width: 100%; color: inherit;">
+          <NInput
+            v-model:value="player1Name"
+            size="small"
+            text
+            style="text-align: center; font-weight: bold;"
+          />
         </div>
         <div class="score-display">{{ player1Score }}</div>
         <div class="score-buttons">
-          <button class="score-btn add-btn" @click="addScore(1)">+1</button>
-          <button class="score-btn subtract-btn" @click="subtractScore(1)">-1</button>
+          <NButton class="score-btn add-btn" @click="addScore(1)">+1</NButton>
+          <NButton class="score-btn subtract-btn" @click="subtractScore(1)">-1</NButton>
         </div>
         <div class="serving-indicator" v-show="!gameWon && currentServer === 1">发球</div>
       </div>
@@ -58,33 +68,38 @@
         serving: !gameWon && currentServer === 2
       }">
         <div class="player-name">
-          <input type="text" v-model="player2Name"
-            style="background: transparent; border: none; text-align: center; font-size: 1em; font-weight: bold; width: 100%; color: inherit;">
+          <NInput
+            v-model:value="player2Name"
+            size="small"
+            text
+            style="text-align: center; font-weight: bold;"
+          />
         </div>
         <div class="score-display">{{ player2Score }}</div>
         <div class="score-buttons">
-          <button class="score-btn add-btn" @click="addScore(2)">+1</button>
-          <button class="score-btn subtract-btn" @click="subtractScore(2)">-1</button>
+          <NButton class="score-btn add-btn" @click="addScore(2)">+1</NButton>
+          <NButton class="score-btn subtract-btn" @click="subtractScore(2)">-1</NButton>
         </div>
         <div class="serving-indicator" v-show="!gameWon && currentServer === 2">发球</div>
       </div>
     </div>
 
     <div class="controls">
-      <button class="control-btn reset-btn" @click="resetGame">重置当前局</button>
-      <button class="control-btn new-game-btn" @click="nextGame" v-show="gameWon && !matchWon">
+      <NButton class="control-btn reset-btn" @click="resetGame">重置当前局</NButton>
+      <NButton class="control-btn new-game-btn" @click="nextGame" v-show="gameWon && !matchWon">
         开始下一局
-      </button>
-      <button class="control-btn new-game-btn" @click="newMatch">新比赛</button>
-      <button class="control-btn new-game-btn" @click="toggleFullscreen">
+      </NButton>
+      <NButton class="control-btn new-game-btn" @click="newMatch">新比赛</NButton>
+      <NButton class="control-btn new-game-btn" @click="toggleFullscreen">
         {{ isFullscreen ? '退出全屏' : '全屏显示' }}
-      </button>
+      </NButton>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { NSelect, NInput, NButton } from 'naive-ui'
 
 // 响应式数据
 const player1Score = ref(0)
@@ -378,13 +393,6 @@ onUnmounted(() => {
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 2px 4px rgba(31, 38, 135, 0.1);
-}
-
-.match-info select:focus {
-  outline: none;
-  border-color: #4299e1;
-  box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
-  transform: translateY(-1px);
 }
 
 .big-score-section {
@@ -823,25 +831,6 @@ onUnmounted(() => {
 .control-btn:active {
   transform: translateY(1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-/* 输入框样式优化 */
-.player-name input {
-  transition: all 0.3s ease;
-}
-
-.player-name input:focus {
-  outline: none;
-  background: rgba(255, 255, 255, 0.8) !important;
-  border-radius: 8px;
-  padding: 4px 8px;
-  box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.2);
-}
-
-/* 选择框悬停效果 */
-.match-info select:hover {
-  border-color: #cbd5e0;
-  transform: translateY(-1px);
 }
 
 /* 分数显示动画 */

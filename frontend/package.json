@@ -20,7 +20,6 @@
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "@mesh-gradient/vue": "^1.5.0",
-    "@vicons/ionicons5": "^0.13.0",
     "animejs": "^4.2.2",
     "html2canvas": "^1.4.1",
     "jsqr": "^1.4.0",
