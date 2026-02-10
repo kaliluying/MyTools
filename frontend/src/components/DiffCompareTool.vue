@@ -136,10 +136,6 @@
     }
   }
 
-  const resetResult = () => {
-    diffLines.value = []
-  }
-
   const addedCount = computed(() => diffLines.value.filter((line) => line.type === 'add').length)
   const removedCount = computed(() => diffLines.value.filter((line) => line.type === 'remove').length)
   const leftInputLineNumbers = computed(() =>

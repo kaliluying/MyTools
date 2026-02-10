@@ -13,6 +13,8 @@ import naive from 'naive-ui'
 import App from './App.vue'
 // 导入路由配置
 import router from './router'
+import './styles/design-tokens.css'
+import './styles/mobile.css'
 
 // 创建Vue应用实例，App是根组件
 const app = createApp(App)

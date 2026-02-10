@@ -1,84 +1,77 @@
-/* Mobile responsive styles */
+/* Global mobile tuning for app shell and shared tool cards */
 
-/* Reset and base styles */
 * {
   box-sizing: border-box;
 }
 
-/* Mobile-first responsive breakpoints */
 @media (max-width: 768px) {
-  .tools-grid {
-    grid-template-columns: 1fr !important;
-    gap: 1rem !important;
-    padding: 0 0.5rem;
+  .header {
+    margin: 0.75rem;
+    padding: 1.5rem 0.85rem;
   }
 
-  .tool-card {
-    padding: 1.5rem !important;
+  .main {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .tools-home {
+    padding: 1.5rem 0 2.5rem;
+  }
+
+  .tool-card .n-card__content {
+    padding: 1.25rem;
   }
 
   .tool-icon {
-    font-size: 2.5rem !important;
+    font-size: 2.5rem;
   }
 
   .tool-name {
-    font-size: 1.25rem !important;
+    font-size: 1.2rem;
   }
 
-  .header h1 {
-    font-size: 2rem !important;
-  }
-
-  .header p {
-    font-size: 1rem !important;
-  }
-
-  .tool-container {
-    margin: 1rem 0.5rem !important;
+  .tool-detail {
+    margin-top: 1rem;
   }
 
   .tool-header {
-    padding: 1rem !important;
     flex-wrap: wrap;
-  }
-
-  .tool-content {
-    padding: 1rem !important;
-  }
-
-  .back-btn {
-    padding: 0.5rem 1rem !important;
-    font-size: 0.85rem !important;
+    row-gap: 0.6rem;
   }
 }
 
-/* Small mobile devices */
 @media (max-width: 480px) {
   .header {
-    padding: 1.5rem 0.5rem !important;
+    margin: 0.5rem;
+    padding: 1.25rem 0.75rem;
+    border-radius: 14px;
   }
 
-  .header h1 {
-    font-size: 1.75rem !important;
+  .title {
+    font-size: 2rem;
   }
 
-  .header p {
-    font-size: 0.9rem !important;
+  .subtitle {
+    font-size: 0.95rem;
   }
 
-  .tool-card {
-    padding: 1.25rem !important;
+  .main {
+    padding: 0.75rem 0.6rem 2rem;
+  }
+
+  .tool-card .n-card__content {
+    padding: 1rem;
   }
 
   .tool-icon {
-    font-size: 2rem !important;
+    font-size: 2.1rem;
   }
 
   .tool-name {
-    font-size: 1.1rem !important;
+    font-size: 1.05rem;
   }
 
   .tool-description {
-    font-size: 0.9rem !important;
+    font-size: 0.9rem;
   }
 }

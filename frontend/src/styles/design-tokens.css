@@ -1,0 +1,33 @@
+:root {
+  --ui-radius-sm: 12px;
+  --ui-radius-md: 16px;
+  --ui-radius-lg: 20px;
+
+  --ui-glass-bg: rgba(255, 255, 255, 0.08);
+  --ui-glass-bg-strong: rgba(255, 255, 255, 0.12);
+  --ui-glass-border: rgba(255, 255, 255, 0.15);
+  --ui-glass-border-strong: rgba(255, 255, 255, 0.25);
+  --ui-glass-header-bg: rgba(255, 255, 255, 0.05);
+
+  --ui-shadow-md: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --ui-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4);
+
+  --ui-focus-ring: #8fb7ff;
+  --ui-focus-ring-shadow: rgba(143, 183, 255, 0.35);
+}
+
+:where(
+  button,
+  [role='button'],
+  [tabindex],
+  input,
+  textarea,
+  select,
+  .n-input,
+  .n-button,
+  .n-card
+):focus-visible {
+  outline: 2px solid var(--ui-focus-ring) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ui-focus-ring-shadow);
+}

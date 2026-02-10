@@ -113,14 +113,9 @@
   }
 
   /**
-   * 处理卡片点击事件
-   * 添加点击反馈动画后跳转
-   * @param e - 点击事件
-   * @param id - 工具ID
+   * 触发卡片点击反馈后打开工具
    */
-  const handleCardClick = (e: Event, id: string) => {
-    const target = e.currentTarget as HTMLElement
-    // 点击缩放反馈
+  const triggerCardOpen = (target: HTMLElement, id: string) => {
     animate(target, {
       scale: [1, 0.95, 1],
       duration: 300,
@@ -130,6 +125,30 @@
       },
     })
   }
+
+  /**
+   * 处理卡片点击事件
+   * 添加点击反馈动画后跳转
+   * @param e - 点击事件
+   * @param id - 工具ID
+   */
+  const handleCardClick = (e: Event, id: string) => {
+    const target = e.currentTarget as HTMLElement
+    triggerCardOpen(target, id)
+  }
+
+  /**
+   * 键盘触发卡片点击（可访问性）
+   */
+  const handleCardKeydown = (e: KeyboardEvent, id: string) => {
+    if (e.key !== 'Enter' && e.key !== ' ') {
+      return
+    }
+
+    e.preventDefault()
+    const target = e.currentTarget as HTMLElement
+    triggerCardOpen(target, id)
+  }
 </script>
 
 <template>
@@ -137,7 +156,8 @@
     <n-grid :cols="'1 s:2 m:3'" :x-gap="20" :y-gap="20" responsive="screen">
       <n-grid-item v-for="(tool, index) in tools" :key="tool.id"
         :ref="(el: any) => { if (el) cardRefs[index] = el as HTMLElement }">
-        <n-card class="tool-card" hoverable @click="handleCardClick($event, tool.id)"
+        <n-card class="tool-card" hoverable role="button" tabindex="0" :aria-label="`打开${tool.name}`"
+          @click="handleCardClick($event, tool.id)" @keydown="handleCardKeydown($event, tool.id)"
           @mouseenter="handleCardMouseEnter" @mouseleave="handleCardMouseLeave">
           <div class="tool-content">
             <div :ref="(el) => { if (el) iconRefs[index] = el as HTMLElement }" class="tool-icon">
@@ -161,30 +181,34 @@
     cursor: pointer;
     height: 100%;
     transition: all 0.3s ease;
-    border-radius: 20px;
+    border-radius: var(--ui-radius-lg);
     overflow: hidden;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    background: var(--ui-glass-bg);
+    border: 1px solid var(--ui-glass-border);
+    box-shadow: var(--ui-shadow-md);
   }
 
   .tool-card:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.25);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    background: var(--ui-glass-bg-strong);
+    border-color: var(--ui-glass-border-strong);
+    box-shadow: var(--ui-shadow-lg);
+  }
+
+  .tool-card:focus-visible {
+    transform: translateY(-4px);
   }
 
   .tool-card :deep(.n-card) {
-    border-radius: 20px;
+    border-radius: var(--ui-radius-lg);
     background: transparent;
     border: none;
   }
 
   .tool-card :deep(.n-card__content) {
     padding: 2rem;
-    border-radius: 20px;
+    border-radius: var(--ui-radius-lg);
     background: transparent;
   }
 

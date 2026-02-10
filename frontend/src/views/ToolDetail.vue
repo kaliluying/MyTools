@@ -183,29 +183,29 @@
 <style scoped>
   .tool-detail {
     margin-top: 2rem;
-    border-radius: 20px;
+    border-radius: var(--ui-radius-lg);
     overflow: hidden;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    background: var(--ui-glass-bg);
+    border: 1px solid var(--ui-glass-border);
+    box-shadow: var(--ui-shadow-md);
   }
 
   .tool-detail :deep(.n-card) {
-    border-radius: 20px;
+    border-radius: var(--ui-radius-lg);
     background: transparent;
     border: none;
   }
 
   .tool-detail :deep(.n-card__header) {
-    border-radius: 20px 20px 0 0;
-    background: rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+    background: var(--ui-glass-header-bg);
+    border-bottom: 1px solid var(--ui-glass-border);
   }
 
   .tool-detail :deep(.n-card__content) {
-    border-radius: 0 0 20px 20px;
+    border-radius: 0 0 var(--ui-radius-lg) var(--ui-radius-lg);
     background: transparent;
   }
 
@@ -221,8 +221,8 @@
     will-change: transform;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--ui-glass-bg-strong);
+    border: 1px solid var(--ui-glass-border);
   }
 
   .tool-body {

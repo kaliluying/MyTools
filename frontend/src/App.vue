@@ -187,11 +187,11 @@
     z-index: 10;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    background: rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--ui-glass-header-bg);
+    border-bottom: 1px solid var(--ui-glass-border);
     margin: 1rem;
-    border-radius: 20px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-md);
   }
 
   .title {
@@ -226,15 +226,15 @@
     right: 1rem;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--ui-glass-bg-strong);
+    border: 1px solid var(--ui-glass-border);
     transition: all 0.3s ease;
     will-change: transform;
   }
 
   .changelog-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.3);
+    background: var(--ui-glass-bg-strong);
+    border-color: var(--ui-glass-border-strong);
     transform: translateY(-2px);
   }
 

@@ -25,6 +25,20 @@ export interface ChangelogItem {
  */
 export const changelog: ChangelogItem[] = [
   {
+    version: '1.1.1',
+    date: '2026-02-10',
+    type: 'improvement',
+    items: [
+      '🧩 新增差异对比工具，支持文本差异与文件差异比对',
+      '📱 接入并优化全局移动端样式，提升小屏阅读与操作体验',
+      '⌨️ 工具首页卡片新增键盘可访问性（Enter/Space 可触发）',
+      '🎯 新增统一焦点高亮样式，提升可访问性与交互可见性',
+      '🎨 抽离基础设计令牌（圆角/玻璃态/阴影）并统一首页与详情页样式',
+      '🧩 提取部分组件内联样式为复用 class，降低维护成本',
+      '🛠️ 修复前端若干 lint 与模板解析问题，提升构建稳定性',
+    ],
+  },
+  {
     version: '1.1.0',
     date: '2025-12-24',
     type: 'feature',

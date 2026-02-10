@@ -31,8 +31,6 @@
   const selectedFile = ref<File | null>(null)            // 选中的文件对象
   const fileName = ref('')                               // 文件名
   const compareHash = ref('')                            // 用于比较的哈希值
-  const progress = ref(0)                                // 文件处理进度
-  const hashWorker: Worker | null = null                   // Web Worker实例
 
   /**
    * 将ArrayBuffer转换为十六进制字符串

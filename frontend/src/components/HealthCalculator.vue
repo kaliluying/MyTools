@@ -568,9 +568,9 @@
               <div>
                 <n-text strong>分类标准（中国标准）：</n-text>
                 <ul class="info-list">
-                  <li>偏瘦：BMI < 18.5</li>
-                  <li>正常：18.5 ≤ BMI < 24</li>
-                  <li>偏胖：24 ≤ BMI < 28</li>
+                  <li>偏瘦：BMI &lt; 18.5</li>
+                  <li>正常：18.5 ≤ BMI &lt; 24</li>
+                  <li>偏胖：24 ≤ BMI &lt; 28</li>
                   <li>肥胖：BMI ≥ 28</li>
                 </ul>
               </div>
@@ -626,24 +626,24 @@
 
               <!-- 方法1：BMI推导公式 -->
               <div>
-                <n-text strong style="font-size: 1.05rem; color: #18a058">方法1：BMI 推导公式</n-text>
-                <n-divider style="margin: 8px 0" />
-                <div style="margin-top: 12px">
+                <n-text strong class="method-title method-title-accent">方法1：BMI 推导公式</n-text>
+                <n-divider class="compact-divider" />
+                <div class="mt-12">
                   <n-text strong>计算公式：</n-text>
                   <div class="formula">
                     体脂率(%) = 1.2 × BMI + 0.23 × 年龄 - 5.4 - 10.8 × 性别
                   </div>
-                  <n-text depth="3" style="font-size: 0.9rem">（性别：男=1，女=0）</n-text>
+                  <n-text depth="3" class="text-sm-muted">（性别：男=1，女=0）</n-text>
                 </div>
-                <div style="margin-top: 12px">
+                <div class="mt-12">
                   <n-text strong>计算示例：</n-text>
-                  <div class="formula" style="background: rgba(102, 126, 234, 0.1)">
+                  <div class="formula formula-strong">
                     男性，30岁，体重70kg，身高1.75m<br />
                     → BMI = 70 ÷ 1.75² ≈ 22.86<br />
                     → 体脂率 = 1.2×22.86 + 0.23×30 - 5.4 - 10.8×1 ≈ 18.1%
                   </div>
                 </div>
-                <div style="margin-top: 12px">
+                <div class="mt-12">
                   <n-text strong>优点：</n-text>
                   <ul class="info-list">
                     <li>✅ 最简单，无需额外测量</li>
@@ -651,7 +651,7 @@
                     <li>✅ 适合快速估算</li>
                   </ul>
                 </div>
-                <div style="margin-top: 8px">
+                <div class="mt-8">
                   <n-text strong>局限性：</n-text>
                   <ul class="info-list">
                     <li>⚠️ 不区分肌肉和脂肪</li>
@@ -663,9 +663,9 @@
 
               <!-- 方法2：腰围-体重估算 -->
               <div>
-                <n-text strong style="font-size: 1.05rem; color: #18a058">方法2：腰围-体重估算公式</n-text>
-                <n-divider style="margin: 8px 0" />
-                <div style="margin-top: 12px">
+                <n-text strong class="method-title method-title-accent">方法2：腰围-体重估算公式</n-text>
+                <n-divider class="compact-divider" />
+                <div class="mt-12">
                   <n-text strong>男性公式：</n-text>
                   <div class="formula">
                     a = 腰围(cm) × 0.74<br />
@@ -674,7 +674,7 @@
                     体脂率(%) = (脂肪重量 ÷ 体重) × 100
                   </div>
                 </div>
-                <div style="margin-top: 12px">
+                <div class="mt-12">
                   <n-text strong>女性公式：</n-text>
                   <div class="formula">
                     a = 腰围(cm) × 0.74<br />
@@ -683,7 +683,7 @@
                     体脂率(%) = (脂肪重量 ÷ 体重) × 100
                   </div>
                 </div>
-                <div style="margin-top: 12px">
+                <div class="mt-12">
                   <n-text strong>测量要点：</n-text>
                   <ul class="info-list">
                     <li><strong>男性：</strong>腰围测量位置为肚脐水平</li>
@@ -692,7 +692,7 @@
                     <li>软尺水平环绕，不要过紧</li>
                   </ul>
                 </div>
-                <div style="margin-top: 8px">
+                <div class="mt-8">
                   <n-text strong>优点：</n-text>
                   <ul class="info-list">
                     <li>✅ 考虑腹部脂肪分布</li>
@@ -704,22 +704,22 @@
 
               <!-- 方法3：美国海军法 -->
               <div>
-                <n-text strong style="font-size: 1.05rem; color: #18a058">方法3：身体围度测量法（美国海军法）</n-text>
-                <n-divider style="margin: 8px 0" />
-                <div style="margin-top: 12px">
+                <n-text strong class="method-title method-title-accent">方法3：身体围度测量法（美国海军法）</n-text>
+                <n-divider class="compact-divider" />
+                <div class="mt-12">
                   <n-text strong>男性公式：</n-text>
                   <div class="formula">
                     体脂率 = 495 ÷ (1.0324 - 0.19077 × log10(腰围 - 颈围) + 0.15456 × log10(身高)) - 450
                   </div>
                 </div>
-                <div style="margin-top: 12px">
+                <div class="mt-12">
                   <n-text strong>女性公式：</n-text>
                   <div class="formula">
                     体脂率 = 495 ÷ (1.29579 - 0.35004 × log10(腰围 + 臀围 - 颈围) + 0.22100 × log10(身高)) - 450
                   </div>
-                  <n-text depth="3" style="font-size: 0.9rem">（所有单位为厘米，log10为常用对数）</n-text>
+                  <n-text depth="3" class="text-sm-muted">（所有单位为厘米，log10为常用对数）</n-text>
                 </div>
-                <div style="margin-top: 12px">
+                <div class="mt-12">
                   <n-text strong>测量部位：</n-text>
                   <ul class="info-list">
                     <li><strong>颈围：</strong>喉结下方最细处，水平环绕</li>
@@ -727,7 +727,7 @@
                     <li><strong>臀围（仅女性）：</strong>臀部最宽处，水平环绕</li>
                   </ul>
                 </div>
-                <div style="margin-top: 12px">
+                <div class="mt-12">
                   <n-text strong>背景介绍：</n-text>
                   <ul class="info-list">
                     <li>由美国海军于1984年开发</li>
@@ -736,7 +736,7 @@
                     <li>准确率约 ±3-4%</li>
                   </ul>
                 </div>
-                <div style="margin-top: 8px">
+                <div class="mt-8">
                   <n-text strong>优点：</n-text>
                   <ul class="info-list">
                     <li>✅ 考虑多个身体部位</li>
@@ -744,7 +744,7 @@
                     <li>✅ 国际通用标准</li>
                   </ul>
                 </div>
-                <div style="margin-top: 8px">
+                <div class="mt-8">
                   <n-text strong>局限性：</n-text>
                   <ul class="info-list">
                     <li>⚠️ 需要准确测量多个部位</li>
@@ -757,9 +757,9 @@
 
               <!-- 分类标准 -->
               <div>
-                <n-text strong style="font-size: 1.05rem">体脂率分类标准（适用于亚洲人）</n-text>
-                <n-divider style="margin: 8px 0" />
-                <n-grid :cols="2" :x-gap="16" style="margin-top: 8px">
+                <n-text strong class="method-title">体脂率分类标准（适用于亚洲人）</n-text>
+                <n-divider class="compact-divider" />
+                <n-grid :cols="2" :x-gap="16" class="mt-8">
                   <n-grid-item>
                     <n-text strong>男性：</n-text>
                     <ul class="info-list">
@@ -785,8 +785,8 @@
 
               <!-- 使用建议 -->
               <div>
-                <n-text strong style="font-size: 1.05rem">使用建议</n-text>
-                <n-divider style="margin: 8px 0" />
+                <n-text strong class="method-title">使用建议</n-text>
+                <n-divider class="compact-divider" />
                 <ul class="info-list">
                   <li><strong>新手：</strong>使用方法1快速评估</li>
                   <li><strong>减重人群：</strong>使用方法2，重点关注腰围变化</li>
@@ -800,20 +800,20 @@
               <n-alert type="warning" :bordered="false">
                 <n-space vertical :size="8">
                   <n-text strong>测量注意事项：</n-text>
-                  <ul class="info-list" style="margin: 8px 0 0 0">
+                  <ul class="info-list info-list-tight">
                     <li>建议早晨空腹测量</li>
                     <li>每个部位测量3次取平均值</li>
                     <li>软尺保持水平，接触但不压迫皮肤</li>
                     <li>由同一人测量以保持一致性</li>
                   </ul>
-                  <n-text strong style="margin-top: 12px">亚洲人群注意：</n-text>
-                  <ul class="info-list" style="margin: 8px 0 0 0">
+                  <n-text strong class="section-title mt-12">亚洲人群注意：</n-text>
+                  <ul class="info-list info-list-tight">
                     <li>相同BMI下，体脂率通常比白种人高2-3%</li>
                     <li>更易腹部堆积脂肪（内脏脂肪）</li>
                     <li>建议结合腰围标准：男≥85cm、女≥80cm为腹型肥胖</li>
                   </ul>
-                  <n-text strong style="margin-top: 12px">专业测量：</n-text>
-                  <ul class="info-list" style="margin: 8px 0 0 0">
+                  <n-text strong class="section-title mt-12">专业测量：</n-text>
+                  <ul class="info-list info-list-tight">
                     <li>如需精确数据，建议使用体脂秤（BIA）或 DEXA 扫描</li>
                     <li>本工具结果仅供参考，误差范围 ±2-4%</li>
                   </ul>
@@ -978,6 +978,42 @@
     text-align: center;
   }
 
+  .method-title {
+    font-size: 1.05rem;
+  }
+
+  .method-title-accent {
+    color: #18a058;
+  }
+
+  .compact-divider {
+    margin: 8px 0;
+  }
+
+  .mt-12 {
+    margin-top: 12px;
+  }
+
+  .mt-8 {
+    margin-top: 8px;
+  }
+
+  .text-sm-muted {
+    font-size: 0.9rem;
+  }
+
+  .formula-strong {
+    background: rgba(102, 126, 234, 0.1);
+  }
+
+  .info-list-tight {
+    margin: 8px 0 0;
+  }
+
+  .section-title {
+    display: block;
+  }
+
   @media (max-width: 640px) {
     .result-value {
       font-size: 2.5rem;
@@ -999,4 +1035,3 @@
     }
   }
 </style>
-

@@ -87,21 +87,21 @@
 </script>
 
 <template>
-  <n-modal :show="show" preset="card" :style="{ maxWidth: '700px', width: '90%' }" title="🎉 更新日志" size="large"
+  <n-modal :show="show" preset="card" class="changelog-modal" :style="{ maxWidth: '700px', width: '90%' }" title="🎉 更新日志" size="large"
     :bordered="false" :segmented="{
       content: true,
       footer: 'soft',
     }" @update:show="handleShowUpdate">
     <div class="changelog-content">
       <div class="version-header">
-        <div style="display: flex; align-items: center; gap: 0.5rem">
-          <n-h2 style="margin: 0">v{{ changelog.version }}</n-h2>
+        <div class="title-row">
+          <n-h2 class="version-title">v{{ changelog.version }}</n-h2>
           <n-tag :type="typeInfo.color" size="small">{{ typeInfo.text }}</n-tag>
         </div>
-        <n-text depth="3" style="font-size: 0.9rem">{{ changelog.date }}</n-text>
+        <n-text depth="3" class="date-text">{{ changelog.date }}</n-text>
       </div>
 
-      <n-divider style="margin: 1.5rem 0" />
+      <n-divider class="section-divider" />
 
       <ul class="changelog-list">
         <li v-for="(item, index) in changelog.items" :key="index" class="changelog-item">
@@ -109,7 +109,7 @@
         </li>
       </ul>
 
-      <n-divider style="margin: 1.5rem 0" />
+      <n-divider class="section-divider" />
 
       <div class="history-section">
         <n-button text @click="toggleHistory" class="history-toggle">
@@ -120,13 +120,13 @@
           <div class="history-list">
             <div v-for="(item, index) in allChangelogs.slice(1)" :key="index" class="history-item">
               <div class="history-header">
-                <div style="display: flex; align-items: center; gap: 0.5rem">
-                  <n-text strong style="font-size: 1.1rem">v{{ item.version }}</n-text>
+                <div class="title-row">
+                  <n-text strong class="history-version">v{{ item.version }}</n-text>
                   <n-tag :type="getTypeInfo(item.type).color" size="tiny">
                     {{ getTypeInfo(item.type).text }}
                   </n-tag>
                 </div>
-                <n-text depth="3" style="font-size: 0.85rem">{{ item.date }}</n-text>
+                <n-text depth="3" class="history-date">{{ item.date }}</n-text>
               </div>
               <ul class="history-changelog-list">
                 <li v-for="(change, idx) in item.items" :key="idx" class="history-changelog-item">
@@ -150,6 +150,24 @@
 <style scoped>
   .changelog-content {
     padding: 0.5rem 0;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .version-title {
+    margin: 0;
+  }
+
+  .date-text {
+    font-size: 0.9rem;
+  }
+
+  .section-divider {
+    margin: 1.5rem 0;
   }
 
   .version-header {
@@ -246,6 +264,14 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 0.75rem;
+  }
+
+  .history-version {
+    font-size: 1.1rem;
+  }
+
+  .history-date {
+    font-size: 0.85rem;
   }
 
   .history-changelog-list {
