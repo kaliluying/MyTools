@@ -4,6 +4,7 @@
  */
 
 import type { Component } from 'vue'
+import type { ModuleId } from '@/modules/registry'
 
 /**
  * 工具定义接口
@@ -15,6 +16,7 @@ export interface ToolDefinition {
   description: string                             // 工具简短描述
   icon: string                                    // 工具图标（emoji）
   loader: () => Promise<{ default: Component }>  // 组件异步加载函数（实现代码分割）
+  moduleId?: ModuleId                             // 可选：模块化存储注册ID
 }
 
 /**
@@ -73,6 +75,7 @@ export const tools: ToolDefinition[] = [
     name: '退休计算器',
     description: 'FIRE 退休计算器，计算退休所需资金和达到目标所需时间',
     icon: '💰',
+    moduleId: 'retirement-calculator',
     loader: () => import('@/components/RetirementCalculator.vue'),
   },
   {
@@ -80,6 +83,7 @@ export const tools: ToolDefinition[] = [
     name: '资产分配',
     description: '根据财富管理规则计算资产分配方案',
     icon: '📊',
+    moduleId: 'asset-allocation',
     loader: () => import('@/components/AssetAllocation.vue'),
   },
   {
@@ -87,6 +91,7 @@ export const tools: ToolDefinition[] = [
     name: '健康计算器',
     description: 'BMI、体脂率、卡路里需求等健康指标计算',
     icon: '💪',
+    moduleId: 'health-calculator',
     loader: () => import('@/components/HealthCalculator.vue'),
   },
 ]

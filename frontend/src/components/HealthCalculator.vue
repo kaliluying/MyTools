@@ -1,7 +1,13 @@
 <script setup lang="ts">
-  import { ref, computed, onMounted, shallowRef } from 'vue'
+  import { ref, computed, onMounted, shallowRef, watch } from 'vue'
   import { useMessage } from 'naive-ui'
   import html2canvas from 'html2canvas'
+  import { upsertDailyRecord } from '@/modules/health-calculator/logic'
+  import {
+    loadHealthStorage,
+    saveHealthStorage,
+  } from '@/modules/health-calculator/storage'
+  import type { HealthFormState, HealthRecord } from '@/modules/health-calculator/types'
 
   const message = useMessage()
 
@@ -153,27 +159,46 @@
     return Math.round(base * multiplier)
   })
 
-  // 历史记录
-  interface HealthRecord {
-    date: string
-    weight: number
-    bmi: number
-    bodyFat?: number
+  const records = shallowRef<HealthRecord[]>([])
+
+  const getFormState = (): HealthFormState => ({
+    gender: gender.value,
+    age: age.value,
+    height: height.value,
+    weight: weight.value,
+    activityLevel: activityLevel.value,
+    neck: neck.value,
+    waist: waist.value,
+    hip: hip.value,
+  })
+
+  const applyFormState = (state: HealthFormState) => {
+    gender.value = state.gender
+    age.value = state.age
+    height.value = state.height
+    weight.value = state.weight
+    activityLevel.value = state.activityLevel
+    neck.value = state.neck
+    waist.value = state.waist
+    hip.value = state.hip
   }
 
-  const records = shallowRef<HealthRecord[]>([])
-  const STORAGE_KEY = 'health_calculator_records'
+  const persistStorage = () => {
+    saveHealthStorage({
+      formState: getFormState(),
+      records: records.value,
+    })
+  }
 
   // 加载历史记录
   const loadRecords = () => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) {
-      try {
-        records.value = JSON.parse(stored)
-      } catch (e) {
-        console.error('加载历史记录失败:', e)
-        records.value = []
-      }
+    try {
+      const data = loadHealthStorage()
+      applyFormState(data.formState)
+      records.value = data.records
+    } catch (error) {
+      console.error('加载历史记录失败:', error)
+      records.value = []
     }
   }
 
@@ -191,30 +216,32 @@
       bodyFat: bodyFatPercentage.value > 0 ? bodyFatPercentage.value : undefined,
     }
 
-    // 检查今天是否已有记录
-    const todayIndex = records.value.findIndex((r) => r.date === record.date)
-    if (todayIndex >= 0) {
-      records.value[todayIndex] = record
+    const nextRecords = upsertDailyRecord(records.value, record)
+    const existsToday = records.value.some((item) => item.date === record.date)
+    records.value = nextRecords
+
+    if (existsToday) {
       message.success('更新今日记录成功')
     } else {
-      records.value.unshift(record)
       message.success('保存记录成功')
     }
 
-    // 只保留最近 30 条
-    if (records.value.length > 30) {
-      records.value = records.value.slice(0, 30)
-    }
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records.value))
+    persistStorage()
   }
 
   // 清空记录
   const clearRecords = () => {
     records.value = []
-    localStorage.removeItem(STORAGE_KEY)
+    persistStorage()
     message.success('已清空所有记录')
   }
+
+  watch(
+    [gender, age, height, weight, activityLevel, neck, waist, hip],
+    () => {
+      persistStorage()
+    }
+  )
 
   // 导出为图片
   const exportAsImage = async () => {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-  import { ref, computed, reactive } from 'vue'
+  import { ref, computed, reactive, onMounted, watch } from 'vue'
   import html2canvas from 'html2canvas'
+  import { loadRetirementStorage, saveRetirementStorage } from '@/modules/retirement-calculator/storage'
+  import type { RetirementExpenses, RetirementStorageData } from '@/modules/retirement-calculator/types'
 
   // 6个支出类别（单位：元）
-  const expenses = reactive({
+  const expenses = reactive<RetirementExpenses>({
     housing: 0, // 住房固定
     food: 0,    // 餐饮生鲜
     daily: 0,   // 日常消耗
@@ -297,6 +299,56 @@
 
   // 导出图片功能
   const calculatorRef = ref<HTMLElement | null>(null)
+
+  const getStorageSnapshot = (): RetirementStorageData => ({
+    expenses: {
+      housing: expenses.housing,
+      food: expenses.food,
+      daily: expenses.daily,
+      medical: expenses.medical,
+      transport: expenses.transport,
+      electronic: expenses.electronic,
+      subscription: expenses.subscription,
+    },
+    returnRate: returnRate.value,
+    withdrawalRate: withdrawalRate.value,
+    annualIncome: annualIncome.value,
+  })
+
+  const applyStorageSnapshot = (data: RetirementStorageData) => {
+    expenses.housing = data.expenses.housing
+    expenses.food = data.expenses.food
+    expenses.daily = data.expenses.daily
+    expenses.medical = data.expenses.medical
+    expenses.transport = data.expenses.transport
+    expenses.electronic = data.expenses.electronic
+    expenses.subscription = data.expenses.subscription
+    returnRate.value = data.returnRate
+    withdrawalRate.value = data.withdrawalRate
+    annualIncome.value = data.annualIncome
+  }
+
+  onMounted(() => {
+    applyStorageSnapshot(loadRetirementStorage())
+  })
+
+  watch(
+    [
+      () => expenses.housing,
+      () => expenses.food,
+      () => expenses.daily,
+      () => expenses.medical,
+      () => expenses.transport,
+      () => expenses.electronic,
+      () => expenses.subscription,
+      returnRate,
+      withdrawalRate,
+      annualIncome,
+    ],
+    () => {
+      saveRetirementStorage(getStorageSnapshot())
+    }
+  )
 
   const exportToImage = async () => {
     if (!calculatorRef.value) {

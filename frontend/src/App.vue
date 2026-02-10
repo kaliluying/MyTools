@@ -19,6 +19,10 @@
   import GrainGradientBackground from './components/GrainGradientBackground.vue'
   import ChangelogModal from './components/ChangelogModal.vue'
   import ErrorBoundary from './components/ErrorBoundary.vue'
+  import {
+    createModulesBackupPayload,
+    importModulesBackupPayload,
+  } from './modules/core/backup'
   // 版本和更新日志数据
   import { CURRENT_VERSION, getLatestChangelog } from './data/changelog'
 
@@ -27,7 +31,8 @@
   const mainRef = ref<HTMLElement | null>(null)          // 主内容容器
   const titleRef = ref<HTMLElement | null>(null)         // 标题
   const subtitleRef = ref<HTMLElement | null>(null)      // 副标题
-  const changelogBtnRef = ref<HTMLElement | null>(null)  // 更新日志按钮
+  const changelogBtnRef = ref<HTMLElement | { $el?: HTMLElement } | null>(null)  // 顶部操作区
+  const backupFileInputRef = ref<HTMLInputElement | null>(null)
 
   // ===== 状态管理 =====
   const showChangelog = ref(false)  // 是否显示更新日志弹窗
@@ -81,6 +86,49 @@
     showChangelog.value = true
   }
 
+  const downloadBackup = () => {
+    try {
+      const payload = createModulesBackupPayload()
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const date = new Date().toISOString().split('T')[0]
+
+      link.href = url
+      link.download = `mytools-backup-${date}.json`
+      link.click()
+
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      console.error('导出备份失败:', error)
+      window.alert('导出备份失败，请稍后重试')
+    }
+  }
+
+  const triggerImportBackup = () => {
+    backupFileInputRef.value?.click()
+  }
+
+  const handleImportBackup = async (event: Event) => {
+    const target = event.target as HTMLInputElement
+    const file = target.files?.[0]
+
+    if (!file) {
+      return
+    }
+
+    try {
+      const text = await file.text()
+      importModulesBackupPayload(JSON.parse(text))
+      window.alert('导入成功，刷新页面后可看到最新数据')
+    } catch (error) {
+      console.error('导入备份失败:', error)
+      window.alert('导入失败，请确认文件格式正确')
+    } finally {
+      target.value = ''
+    }
+  }
+
   /**
    * 组件挂载后执行
    * 执行所有入场动画和版本检查
@@ -122,7 +170,8 @@
 
     // 更新日志按钮动画 - 淡入和缩放
     if (changelogBtnRef.value) {
-      animate(changelogBtnRef.value, {
+      const target = (changelogBtnRef.value as unknown as { $el?: HTMLElement }).$el || changelogBtnRef.value
+      animate(target, {
         opacity: [0, 1],
         scale: [0.8, 1],
         duration: 600,
@@ -142,16 +191,24 @@
       <div class="app">
         <GrainGradientBackground />
         <header ref="headerRef" class="header">
-          <n-button
-            ref="changelogBtnRef"
-            quaternary
-            size="small"
-            class="changelog-btn"
-            @click="openChangelog"
-            title="查看更新日志"
-          >
-            📋 v{{ CURRENT_VERSION }}
-          </n-button>
+          <n-space ref="changelogBtnRef" class="header-actions" :size="8">
+            <n-button quaternary size="small" class="changelog-btn" @click="openChangelog" title="查看更新日志">
+              📋 v{{ CURRENT_VERSION }}
+            </n-button>
+            <n-button quaternary size="small" class="changelog-btn" @click="downloadBackup" title="导出模块备份">
+              💾 导出备份
+            </n-button>
+            <n-button quaternary size="small" class="changelog-btn" @click="triggerImportBackup" title="导入模块备份">
+              📥 导入备份
+            </n-button>
+          </n-space>
+          <input
+            ref="backupFileInputRef"
+            type="file"
+            accept="application/json,.json"
+            class="hidden-file-input"
+            @change="handleImportBackup"
+          />
           <n-h1 ref="titleRef" class="title">我的工具集</n-h1>
           <n-text ref="subtitleRef" depth="3" class="subtitle">实用的在线工具集合</n-text>
         </header>
@@ -220,10 +277,13 @@
     z-index: 10;
   }
 
-  .changelog-btn {
+  .header-actions {
     position: absolute;
     top: 1rem;
     right: 1rem;
+  }
+
+  .changelog-btn {
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     background: var(--ui-glass-bg-strong);
@@ -238,10 +298,17 @@
     transform: translateY(-2px);
   }
 
+  .hidden-file-input {
+    display: none;
+  }
+
   @media (max-width: 640px) {
-    .changelog-btn {
+    .header-actions {
       top: 0.5rem;
       right: 0.5rem;
+    }
+
+    .changelog-btn {
       font-size: 0.85rem;
       padding: 0.3rem 0.6rem;
     }

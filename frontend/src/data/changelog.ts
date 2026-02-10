@@ -25,6 +25,19 @@ export interface ChangelogItem {
  */
 export const changelog: ChangelogItem[] = [
   {
+    version: '1.2.0',
+    date: '2026-02-10',
+    type: 'feature',
+    items: [
+      '🗂️ 新增模块化持久化架构（registry + versioned storage）',
+      '💾 新增全站模块数据导出/导入备份（JSON）',
+      '📊 资产分配模块支持 legacy 数据自动迁移并参与备份',
+      '💪 健康计算器存储升级到 v2，完整保存表单状态与历史记录',
+      '💰 退休计算器新增模块化存储并接入备份导出/导入',
+      '📚 补充健康/资产/退休模块存储文档，明确版本与迁移策略',
+    ],
+  },
+  {
     version: '1.1.1',
     date: '2026-02-10',
     type: 'improvement',

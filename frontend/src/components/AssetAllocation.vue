@@ -8,20 +8,21 @@
   import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
   import html2canvas from 'html2canvas'
   import type { Category, SubCategory } from '@/types/asset'
-
-  // LocalStorage 存储键名
-  const STORAGE_KEY = 'asset-allocation-data'
+  import {
+    assetAllocationDefaultCategories,
+    cloneAssetCategories,
+  } from '@/modules/asset-allocation/defaults'
+  import {
+    loadAssetAllocationStorage,
+    loadLegacyAssetAllocationStorage,
+    removeLegacyAssetAllocationStorage,
+    saveAssetAllocationStorage,
+  } from '@/modules/asset-allocation/storage'
 
   // 总金额（响应式）
   const totalAmount = ref(0)
 
-  // 默认分类配置
-  const defaultCategories: Category[] = [
-    { id: 1, name: '成长性投资', percentage: 25, color: '#667eea', children: [] },
-    { id: 2, name: '紧急备用金', percentage: 15, color: '#f093fb', children: [] },
-    { id: 3, name: '生活开支', percentage: 50, color: '#4facfe', children: [] },
-    { id: 4, name: '奖励', percentage: 10, color: '#43e97b', children: [] }
-  ]
+  const defaultCategories: Category[] = cloneAssetCategories(assetAllocationDefaultCategories)
 
   // 分类数据
   const categories = ref<Category[]>([])
@@ -148,13 +149,12 @@
     }
     saveTimer = setTimeout(() => {
       try {
-        const data = {
+        saveAssetAllocationStorage({
           totalAmount: totalAmount.value,
           categories: categories.value,
           categoryNextId,
-          subCategoryNextId
-        }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+          subCategoryNextId,
+        })
       } catch (error) {
         console.error('保存失败:', error)
       }
@@ -168,36 +168,22 @@
    */
   const loadFromStorage = () => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if (stored) {
-        const data = JSON.parse(stored)
-        if (data.totalAmount !== undefined) {
-          totalAmount.value = data.totalAmount
-        }
-        if (Array.isArray(data.categories) && data.categories.length > 0) {
-          categories.value = data.categories
-          // 确保ID生成器大于所有现有ID
-          if (data.categoryNextId !== undefined) {
-            categoryNextId = Math.max(categoryNextId, data.categoryNextId, ...categories.value.map(c => c.id).concat([0]))
-          }
-          if (data.subCategoryNextId !== undefined) {
-            const allSubIds = categories.value.flatMap(c => c.children.map(sc => sc.id))
-            subCategoryNextId = Math.max(subCategoryNextId, data.subCategoryNextId, ...allSubIds.concat([0]))
-          }
-        } else {
-          // 使用默认分类
-          categories.value = JSON.parse(JSON.stringify(defaultCategories))
-          categoryNextId = Math.max(...defaultCategories.map(c => c.id)) + 1
-        }
-      } else {
-        // 首次使用，加载默认分类
-        categories.value = JSON.parse(JSON.stringify(defaultCategories))
-        categoryNextId = Math.max(...defaultCategories.map(c => c.id)) + 1
+      const legacyData = loadLegacyAssetAllocationStorage()
+      if (legacyData) {
+        saveAssetAllocationStorage(legacyData)
+        removeLegacyAssetAllocationStorage()
       }
+
+      const data = loadAssetAllocationStorage()
+      totalAmount.value = data.totalAmount
+      categories.value = data.categories
+      categoryNextId = data.categoryNextId
+      subCategoryNextId = data.subCategoryNextId
     } catch (error) {
       console.error('加载失败:', error)
-      categories.value = JSON.parse(JSON.stringify(defaultCategories))
+      categories.value = cloneAssetCategories(defaultCategories)
       categoryNextId = Math.max(...defaultCategories.map(c => c.id)) + 1
+      subCategoryNextId = 1
     }
   }
 
