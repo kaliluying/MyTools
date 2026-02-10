@@ -55,6 +55,13 @@ export const tools: ToolDefinition[] = [
     loader: () => import('@/components/HashCalculator.vue'),
   },
   {
+    id: 'diff-compare',
+    name: '差异对比',
+    description: '支持文本差异对比和文件差异对比',
+    icon: '🧩',
+    loader: () => import('@/components/DiffCompareTool.vue'),
+  },
+  {
     id: 'qrcode',
     name: '二维码工具',
     description: '生成和解析二维码，支持文本、链接、手机号等多种内容',
