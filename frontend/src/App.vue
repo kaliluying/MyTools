@@ -18,6 +18,7 @@
   // 自定义组件
   import GrainGradientBackground from './components/GrainGradientBackground.vue'
   import ChangelogModal from './components/ChangelogModal.vue'
+  import ErrorBoundary from './components/ErrorBoundary.vue'
   // 版本和更新日志数据
   import { CURRENT_VERSION, getLatestChangelog } from './data/changelog'
 
@@ -156,7 +157,9 @@
         </header>
 
         <main ref="mainRef" class="main">
-          <RouterView />
+          <ErrorBoundary>
+            <RouterView />
+          </ErrorBoundary>
         </main>
 
         <ChangelogModal

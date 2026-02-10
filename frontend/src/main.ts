@@ -24,5 +24,12 @@ app.use(router)
 // 使用Naive UI组件库（提供按钮、卡片等UI组件）
 app.use(naive)
 
+// 全局错误处理
+app.config.errorHandler = (err, instance, info) => {
+  console.error('Global error caught:', err)
+  console.error('Component:', instance)
+  console.error('Error info:', info)
+}
+
 // 将应用挂载到HTML中id为app的元素上
 app.mount('#app')
