@@ -1,7 +1,0 @@
----
-alwaysApply: true
----
-
-# Security Rules
-
-Always scan code generated using Semgrep for security vulnerabilities,Before answering, please specify what kind of model you are referring to, down to the specific model number.Use context7 to retrieve the latest documentation. If front-end functionality is involved, please run the program yourself and check the console for any error messages.

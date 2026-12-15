@@ -6,11 +6,11 @@
 
 ```text
 MyTools/
-├── frontend/          # 前端项目（Vue 3 + TypeScript + Vite）
-│   ├── src/
-│   ├── dist/          # 构建后的静态文件（构建生成，不提交）
-│   └── package.json
-├── backend/           # 原 Django 后端（仅作历史参考，部署不再需要）
+├── src/               # 前端源码（Vue 3 + TypeScript + Vite）
+├── public/            # 公共静态资源
+├── dist/              # 构建后的静态文件（构建生成，不提交）
+├── package.json
+├── DEPLOYMENT.md
 └── README.md
 ```
 
@@ -44,13 +44,13 @@ MyTools/
 ### 前置要求
 
 - Node.js >= 20.19.0 或 >= 22.12.0
+- pnpm 12.29.0（可通过 Corepack 启用）
 
 ### 安装与开发
 
 ```bash
-cd frontend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 开发服务器默认运行在 `http://localhost:5173`。
@@ -58,39 +58,36 @@ npm run dev
 ### 构建静态文件
 
 ```bash
-cd frontend
-npm run build
+pnpm run build
 ```
 
-构建产物位于 `frontend/dist/`，将该目录中的所有文件部署到任意静态站点即可。
+构建产物位于 `dist/`，将该目录中的所有文件部署到任意静态站点即可。
 
 ### 本地预览构建产物
 
 ```bash
-cd frontend
-npm run preview
+pnpm run preview
 ```
 
 ### 检查
 
 ```bash
-cd frontend
-npm run type-check
-npm run lint
+pnpm run type-check
+pnpm run lint
 ```
 
 ## 软件数据维护
 
-软件与分类数据位于 `frontend/src/data/software-data.ts`：
+软件与分类数据位于 `src/data/software-data.ts`：
 
 - `staticCategories`：分类列表（`id`、`name`、`icon`）
 - `staticSoftwareList`：软件列表，每项包含 `id`、`name`、`icon`、`description`、`fullDescription`、`category`、`links`
-- 图标文件放在 `frontend/src/assets/icons/`，在数据中写文件名即可自动解析
-- 修改数据后重新执行 `npm run build` 并部署新的 `frontend/dist/`
+- 图标文件放在 `src/assets/icons/`，在数据中写文件名即可自动解析
+- 修改数据后重新执行 `pnpm run build` 并部署新的 `dist/`
 
 ## 部署
 
-纯静态部署说明见 `frontend/DEPLOYMENT.md`。部署时注意：
+纯静态部署说明见 `DEPLOYMENT.md`。部署时注意：
 
 - 配置 SPA 回退，将未匹配路径回退到 `/index.html`
 - 为页面响应设置 `Cross-Origin-Opener-Policy: same-origin` 和 `Cross-Origin-Embedder-Policy: require-corp`，以保证 FFmpeg WebAssembly 可用
