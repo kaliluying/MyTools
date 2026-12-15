@@ -37,12 +37,3 @@ coverage
 dist.zip
 CLAUDE.md
 PixPin_2025-12-28_22-58-50.png
-# Go build output
-/bin/
-*.test
-*.out
-
-# Keep embed placeholder; real frontend/dist is generated
-!frontend/dist/
-frontend/dist/*
-!frontend/dist/.gitkeep

@@ -13,7 +13,7 @@ MyTools 项目的前端应用，使用 Vue 3 + TypeScript + Vite 构建。
 
 - 🎬 视频音频合并工具（FFmpeg）
 - 🏓 乒乓球计分工具
-- 📦 软件下载链接管理（支持后台动态管理）
+- 📦 软件下载链接（静态数据内置在前端）
 - 🔐 Hash计算器（SHA-1, SHA-256, SHA-384, SHA-512）
 - 📱 二维码生成和解析工具
 
@@ -55,13 +55,9 @@ npm run build
 npm run lint
 ```
 
-## 环境变量配置
+## 软件数据
 
-创建 `.env` 文件（可选）：
-
-```env
-VITE_API_BASE_URL=http://localhost:8000/api
-```
+软件和分类数据位于 `src/data/software-data.ts`，修改后重新执行 `npm run build` 即可。
 
 ## 项目结构
 
@@ -69,7 +65,7 @@ VITE_API_BASE_URL=http://localhost:8000/api
 frontend/
 ├── src/
 │   ├── components/     # Vue组件
-│   ├── api/            # API接口封装
+│   ├── data/           # 工具与软件静态数据
 │   ├── types/          # TypeScript类型定义
 │   ├── assets/         # 静态资源
 │   ├── stores/         # 状态管理
@@ -84,9 +80,9 @@ frontend/
 
 所有工具组件位于 `src/components/` 目录下，每个工具都是独立的Vue组件。
 
-### API调用
+### 数据维护
 
-API接口封装在 `src/api/` 目录下，使用TypeScript类型定义确保类型安全。
+软件和分类数据直接维护在 `src/data/software-data.ts`，无需后端接口。
 
 ### 类型定义
 
