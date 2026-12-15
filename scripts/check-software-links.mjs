@@ -78,6 +78,20 @@ function classifyStatus(status) {
   return 'FAIL'
 }
 
+function formatErrorMessage(err) {
+  if (!(err instanceof Error)) {
+    return String(err)
+  }
+  const cause = err.cause
+  if (cause && typeof cause === 'object') {
+    const detail = cause.code || cause.message
+    if (detail) {
+      return `${err.message}: ${detail}`
+    }
+  }
+  return err.message
+}
+
 async function checkSingleUrl(entry) {
   let method = 'HEAD'
   try {
@@ -111,7 +125,7 @@ async function checkSingleUrl(entry) {
         method,
         status: null,
         level: 'FAIL',
-        error: err instanceof Error ? err.message : String(err),
+        error: formatErrorMessage(err),
       }
     }
   }

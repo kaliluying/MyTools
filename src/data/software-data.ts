@@ -201,8 +201,8 @@ export const staticSoftwareList: SoftwareItem[] = [
       'Navicat Premium Lite 17 是一款轻量且实用的多数据库管理工具，支持连接 MySQL、PostgreSQL、SQL Server 等主流数据库，提供数据编辑、查询编写、数据导入导出及基础数据库管理功能，适合个人及小型团队日常使用。',
     category: ['dev'],
     links: [
-      { label: '官方网站', url: 'https://www.navicat.com/' },
-      { label: '下载页面', url: 'https://www.navicat.com/download/navicat-premium-lite' },
+      { label: '官方网站', url: 'https://www.navicat.com.cn/' },
+      { label: '下载页面', url: 'https://www.navicat.com.cn/download/navicat-premium-lite' },
     ],
   },
   {
@@ -227,8 +227,8 @@ export const staticSoftwareList: SoftwareItem[] = [
       'Office Tool Plus是一款免费的 Office 套件辅助工具，支持自定义安装、激活管理、组件修复及版本切换功能，适配 Office 2016 至 365 等多个版本，能灵活选择所需组件，简化安装流程并解决常见激活问题。',
     category: ['office'],
     links: [
-      { label: '官方网站', url: 'https://otp.landian.vip/' },
-      { label: '下载页面', url: 'https://otp.landian.vip/download.html' },
+      { label: '官方网站', url: 'https://otp.landian.vip/zh-cn/' },
+      { label: '下载页面', url: 'https://otp.landian.vip/zh-cn/download.html' },
     ],
   },
   {
