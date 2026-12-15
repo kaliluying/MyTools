@@ -25,6 +25,19 @@ export interface ChangelogItem {
  */
 export const changelog: ChangelogItem[] = [
   {
+    version: '1.3.0',
+    date: '2026-12-15',
+    type: 'feature',
+    items: [
+      '🔍 工具首页新增关键词检索（⌘K / Ctrl+K）、分类筛选、收藏置顶与最近使用快捷入口',
+      '🔄 全站 JSON 备份导入支持无刷新实时生效，并同步纳入工具偏好持久化（兼容旧版备份）',
+      '🛡️ 错误边界支持路由切换自动复位，路由跳转同步更新页面标题',
+      '📱 新增 PWA 离线支持（Service Worker + Manifest，WASM 核心运行时按需缓存）',
+      '🗜️ 压缩大体积软件图标为 WebP，显著降低静态构建产物大小',
+      '🧮 抽离资产分配与退休计算器纯业务逻辑并补齐单元测试，新增 CI 与外链巡检工作流',
+    ],
+  },
+  {
     version: '1.2.0',
     date: '2026-02-10',
     type: 'feature',

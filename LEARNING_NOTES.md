@@ -6,7 +6,8 @@
 - 元数据驱动：`src/data/tools.ts` 统一维护工具清单（id/name/描述/icon/loader），新增工具只需新增一条记录并提供组件文件。
 
 ## 二、核心结构与路由
-- 入口框架：`src/App.vue` 渲染背景与头部，`<RouterView />` 负责页面承载。
+- 工具与导航：`src/data/tools.ts` 维护工具清单、分类与检索关键词，`src/modules/tool-preferences/` 管理收藏置顶与最近使用，在 `src/views/ToolsHome.vue` 提供 `⌘K / Ctrl+K` 快捷检索与筛选。
+- 路由标题与容错：`src/router/index.ts` 在 `afterEach` 动态更新 `document.title` 并记录最近使用，`src/components/ErrorBoundary.vue` 在路由切换时自动复位错误状态。
 - 路由定义：`src/router/index.ts`  
   - `/` -> `ToolsHome`（工具列表卡片）  
   - `/tool/:id` -> `ToolDetail`（按 id 懒加载具体工具）  
@@ -53,7 +54,7 @@
 - 工具依赖：FFmpeg wasm、QRCode/jsQR、html2canvas 等
 
 ## 十、后续可学方向
-- 新增工具时的状态管理模式（可引入 Pinia 统一状态）。
+- 后续方向：可继续补充 Playwright E2E 交互回归测试或按需扩展更多离线小工具。
 - 复杂交互的可访问性（键盘操作、ARIA 标注）。
 - 构建体积优化（分包、CDN、资源懒加载策略）。
 

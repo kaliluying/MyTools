@@ -49,6 +49,27 @@ location / {
     add_header Cross-Origin-Opener-Policy same-origin always;
     add_header Cross-Origin-Embedder-Policy require-corp always;
 }
+
+location /assets/ {
+    root /www/wwwroot/tools.yourdomain.com;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+}
+
+location = /sw.js {
+    root /www/wwwroot/tools.yourdomain.com;
+    add_header Cache-Control "no-cache, no-store, must-revalidate";
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+}
+
+location = /manifest.webmanifest {
+    root /www/wwwroot/tools.yourdomain.com;
+    add_header Cache-Control "no-cache";
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+}
 ```
 
 `try_files` 用于支持 Vue Router 的 history 路由，例如直接访问 `/tool/hash-calculator` 时回退到 `index.html`。
@@ -76,6 +97,24 @@ server {
         add_header Cross-Origin-Opener-Policy same-origin always;
         add_header Cross-Origin-Embedder-Policy require-corp always;
     }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header Cross-Origin-Opener-Policy same-origin always;
+        add_header Cross-Origin-Embedder-Policy require-corp always;
+    }
+
+    location = /sw.js {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header Cross-Origin-Opener-Policy same-origin always;
+        add_header Cross-Origin-Embedder-Policy require-corp always;
+    }
+
+    location = /manifest.webmanifest {
+        add_header Cache-Control "no-cache";
+        add_header Cross-Origin-Opener-Policy same-origin always;
+        add_header Cross-Origin-Embedder-Policy require-corp always;
+    }
 }
 ```
 
@@ -91,7 +130,7 @@ server {
 
 1. 本地修改代码或 `src/data/software-data.ts` 中的数据
 2. 执行 `pnpm run build`
-3. 将新的 `dist/` 内容覆盖上传到服务器网站根目录
+3. 将新的 `dist/` 内容覆盖上传到服务器网站根目录（推荐使用增量同步：`rsync -avz --delete dist/ user@server:/www/wwwroot/tools.yourdomain.com/`）
 4. 按需清除浏览器缓存
 
 ## 常见问题
@@ -109,7 +148,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-修改 Nginx 配置后重载 Nginx。FFmpeg WASM 核心默认从公共 CDN 加载，浏览器需要能访问外网 CDN。
+修改 Nginx 配置后重载 Nginx。FFmpeg WASM 核心默认优先从本地打包资源加载，加载失败时自动回退到公共 CDN（若本地资源被阻断，浏览器需可访问外网 CDN）。
 
 ### 3. 软件图标不显示
 

@@ -34,7 +34,7 @@ MyTools/
 - Vite
 - Vue Router
 - Naive UI
-- Pinia
+- Vite PWA（离线支持）
 - @ffmpeg/ffmpeg（浏览器端 WASM）
 
 所有工具逻辑、软件与分类数据都在前端内，不依赖 Python/Django、Go 后端或数据库。
@@ -74,6 +74,9 @@ pnpm run preview
 ```bash
 pnpm run type-check
 pnpm run lint
+pnpm run lint:fix
+pnpm run test
+pnpm run check:links
 ```
 
 ## 软件数据维护
