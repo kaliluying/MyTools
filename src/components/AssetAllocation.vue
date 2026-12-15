@@ -9,15 +9,21 @@
   import { useMessage } from 'naive-ui'
   import { copyTextWithFeedback } from '@/utils/clipboard'
   import { exportElementAsPng } from '@/utils/exportImage'
-  import type { Category, SubCategory } from '@/types/asset'
+  import type { Category } from '@/types/asset'
   import {
     assetAllocationDefaultCategories,
     cloneAssetCategories,
   } from '@/modules/asset-allocation/defaults'
   import {
+    calculateAllocations,
+    calculateTotalAllocated,
+    calculateTotalPercentage,
+    clampNonNegative,
+    clampPercentage,
+    formatAssetAmount,
+  } from '@/modules/asset-allocation/logic'
+  import {
     loadAssetAllocationStorage,
-    loadLegacyAssetAllocationStorage,
-    removeLegacyAssetAllocationStorage,
     saveAssetAllocationStorage,
   } from '@/modules/asset-allocation/storage'
 
@@ -54,75 +60,25 @@
     category.children.find(sc => sc.id === subId)
 
   /**
-   * 计算分类的金额
-   * @param category - 分类对象
-   * @returns 根据百分比计算的金额
-   */
-  const getCategoryAmount = (category: Category) => {
-    return totalAmount.value * (category.percentage / 100)
-  }
-
-  /**
-   * 计算子分类的月度金额
-   * @param subCategory - 子分类对象
-   * @param parentAmount - 父分类总金额
-   * @returns 转换后的月度金额
-   */
-  const getSubCategoryAmount = (subCategory: SubCategory, parentAmount: number) => {
-    if (subCategory.type === 'percentage') {
-      return parentAmount * (subCategory.value / 100)
-    }
-    let amount = subCategory.value
-    // 将年付/季付转换为月付
-    if (subCategory.billingCycle === 'yearly') {
-      amount = amount / 12
-    } else if (subCategory.billingCycle === 'quarterly') {
-      amount = amount / 3
-    }
-    return amount
-  }
-
-  /**
-   * 计算分类的剩余金额
-   * @param category - 分类对象
-   * @returns 分类总金额减去所有子分类金额后的剩余
-   */
-  const getCategoryRemaining = (category: Category) => {
-    const categoryAmount = getCategoryAmount(category)
-    const childrenTotal = category.children.reduce((sum, child) => {
-      return sum + getSubCategoryAmount(child, categoryAmount)
-    }, 0)
-    return categoryAmount - childrenTotal
-  }
-
-  /**
    * 计算属性：包含所有分配详情的数组
    * 包含金额、子分类金额、已花费和剩余金额
    */
   const allocations = computed(() => {
-    return categories.value.map(category => {
-      const amount = getCategoryAmount(category)
-      const childrenAmounts = category.children.map(child => ({
-        ...child,
-        amount: getSubCategoryAmount(child, amount)
-      }))
-      const spent = childrenAmounts.reduce((sum, child) => sum + child.amount, 0)
-      const remaining = getCategoryRemaining(category)
-      return {
-        ...category,
-        amount,
-        childrenAmounts,
-        spent,
-        remaining
-      }
-    })
+    return calculateAllocations(categories.value, totalAmount.value)
   })
 
   /**
    * 计算属性：已分配的总金额
    */
   const totalAllocated = computed(() => {
-    return allocations.value.reduce((sum, item) => sum + item.amount, 0)
+    return calculateTotalAllocated(allocations.value)
+  })
+
+  /**
+   * 计算属性：分类总比例
+   */
+  const totalPercentage = computed(() => {
+    return calculateTotalPercentage(categories.value)
   })
 
   /**
@@ -130,15 +86,7 @@
    * @param amount - 金额数值
    * @returns 格式化后的字符串（自动转换为万/亿单位）
    */
-  const formatAmount = (amount: number) => {
-    if (amount >= 100000000) {
-      return `${(amount / 100000000).toFixed(2)} 亿`
-    }
-    if (amount >= 10000) {
-      return `${(amount / 10000).toFixed(2)} 万`
-    }
-    return `${amount.toFixed(2)} 元`
-  }
+  const formatAmount = formatAssetAmount
 
   // 存储防抖定时器
   let saveTimer: ReturnType<typeof setTimeout> | null = null
@@ -172,12 +120,6 @@
    */
   const loadFromStorage = () => {
     try {
-      const legacyData = loadLegacyAssetAllocationStorage()
-      if (legacyData) {
-        saveAssetAllocationStorage(legacyData)
-        removeLegacyAssetAllocationStorage()
-      }
-
       const data = loadAssetAllocationStorage()
       totalAmount.value = data.totalAmount
       categories.value = data.categories
@@ -284,7 +226,7 @@
    */
   const updateCategoryPercentage = (id: number, percentage: number) => {
     const category = findCategory(id)
-    if (category) category.percentage = Math.max(0, Math.min(100, percentage))
+    if (category) category.percentage = clampPercentage(percentage)
   }
 
   /**
@@ -364,7 +306,7 @@
   const updateSubCategoryValue = (categoryId: number, subCategoryId: number, value: number) => {
     const category = findCategory(categoryId)
     const subCategory = category && findSubCategory(category, subCategoryId)
-    if (subCategory) subCategory.value = Math.max(0, value)
+    if (subCategory) subCategory.value = clampNonNegative(value)
   }
 
   /**
@@ -606,7 +548,7 @@
         </div>
         <div class="summary-item">
           <span class="summary-label">总比例：</span>
-          <span class="summary-value">{{categories.reduce((sum, c) => sum + c.percentage, 0).toFixed(1)}}%</span>
+          <span class="summary-value">{{ totalPercentage.toFixed(1) }}%</span>
         </div>
       </div>
     </div>

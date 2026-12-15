@@ -1,6 +1,20 @@
 <script setup lang="ts">
   import { ref, computed, reactive, onMounted, watch } from 'vue'
   import { useMessage } from 'naive-ui'
+  import {
+    calculateAnnualBalance,
+    calculateAnnualExpense,
+    calculateAnnualReturnAmount,
+    calculateAnnualWithdrawalAmount,
+    calculateFireAmount,
+    calculateYearsToRetirement,
+    calculateYearsToSpend,
+    formatRetirementAmount,
+    formatRetirementNumber,
+    validateExpenseInput,
+    validateIncomeInput,
+    validateRateInput,
+  } from '@/modules/retirement-calculator/logic'
   import { loadRetirementStorage, saveRetirementStorage } from '@/modules/retirement-calculator/storage'
   import { exportElementAsPng } from '@/utils/exportImage'
   import type { RetirementExpenses, RetirementStorageData } from '@/modules/retirement-calculator/types'
@@ -27,120 +41,37 @@
   const annualIncome = ref(0)
 
   // 计算年平均支出（单位：元）
-  const annualExpense = computed(() => {
-    return expenses.housing + expenses.food + expenses.daily + expenses.medical + expenses.transport + expenses.electronic + expenses.subscription
-  })
+  const annualExpense = computed(() => calculateAnnualExpense(expenses))
 
   // FIRE退休所需金额（单位：元）= 年平均支出的25倍
-  const fireAmount = computed(() => {
-    return annualExpense.value * 25
-  })
+  const fireAmount = computed(() => calculateFireAmount(annualExpense.value))
 
   // 回报率对应的数值 = 回报率 * 退休所需总资金（单位：元）
-  const returnAmount = computed(() => {
-    return (returnRate.value / 100) * fireAmount.value
-  })
+  const returnAmount = computed(() => calculateAnnualReturnAmount(fireAmount.value, returnRate.value))
 
   // 提取率对应的数值 = 提取率 * 退休所需总资金（单位：元）
-  const withdrawalAmount = computed(() => {
-    return (withdrawalRate.value / 100) * fireAmount.value
-  })
+  const withdrawalAmount = computed(() =>
+    calculateAnnualWithdrawalAmount(fireAmount.value, withdrawalRate.value)
+  )
 
   // 计算退休所需总资金能花费多少年
-  // 假设每年提取固定金额，同时资金按回报率复利增长
-  const yearsToSpend = computed(() => {
-    if (withdrawalRate.value === 0 || fireAmount.value === 0) {
-      return Infinity
-    }
-
-    const annualWithdrawal = withdrawalAmount.value
-    const returnRateDecimal = returnRate.value / 100
-
-    // 如果提取率大于回报率，资金会逐渐减少
-    if (withdrawalRate.value > returnRate.value) {
-      // 使用复利模型计算资金耗尽时间
-      // F_n = F * (1 + r)^n - W * [(1 + r)^n - 1] / r
-      // 当 F_n = 0 时，求解 n
-      // 简化计算：如果回报率很小，使用线性近似
-      if (returnRateDecimal < 0.01) {
-        const netWithdrawal = annualWithdrawal - (returnRateDecimal * fireAmount.value)
-        if (netWithdrawal <= 0) {
-          return Infinity
-        }
-        return fireAmount.value / netWithdrawal
-      } else {
-        // 使用迭代方法计算
-        let currentAmount = fireAmount.value
-        let years = 0
-        while (currentAmount > 0 && years < 1000) {
-          currentAmount = currentAmount * (1 + returnRateDecimal) - annualWithdrawal
-          years++
-        }
-        return years >= 1000 ? Infinity : years
-      }
-    } else {
-      // 如果回报率大于等于提取率，理论上可以永久维持
-      return Infinity
-    }
-  })
+  const yearsToSpend = computed(() =>
+    calculateYearsToSpend(fireAmount.value, returnRate.value, withdrawalRate.value)
+  )
 
   // 年平均余额（单位：元） = 年平均收入(万->元) - 年平均支出(元)
-  const annualBalance = computed(() => {
-    return (annualIncome.value * 10000) - annualExpense.value
-  })
+  const annualBalance = computed(() => calculateAnnualBalance(annualIncome.value, annualExpense.value))
 
-  // 计算需要多少年能够达到退休所需总资金
-  // 考虑4%的复利收益
-  const yearsToRetirement = computed(() => {
-    if (annualBalance.value <= 0 || fireAmount.value <= 0) {
-      return Infinity
-    }
-
-    let currentAmount = 0
-    let years = 0
-    const interestRate = 0.04 // 4%复利
-
-    while (currentAmount < fireAmount.value && years < 1000) {
-      // 每年增加：年平均余额 + 当前金额的4%收益
-      currentAmount = currentAmount * (1 + interestRate) + annualBalance.value
-      years++
-    }
-
-    return years >= 1000 ? Infinity : years
-  })
+  // 计算需要多少年能够达到退休所需总资金（按4%复利）
+  const yearsToRetirement = computed(() =>
+    calculateYearsToRetirement(fireAmount.value, annualBalance.value)
+  )
 
   // 格式化数字显示（保留2位小数）
-  const formatNumber = (num: number) => {
-    if (num === Infinity) {
-      return '∞'
-    }
-    return num.toFixed(2)
-  }
+  const formatNumber = formatRetirementNumber
 
   // 格式化大数字（单位：元）
-  const formatLargeNumber = (num: number) => {
-    if (num === Infinity) {
-      return '∞'
-    }
-    if (num >= 100000000) {
-      return `${(num / 100000000).toFixed(2)} 亿`
-    }
-    if (num >= 10000) {
-      return `${(num / 10000).toFixed(2)} 万`
-    }
-    return `${num.toFixed(0)} 元`
-  }
-
-  // 验证并限制支出输入值（0-10万元）
-  const validateExpenseInput = (value: number) => {
-    if (isNaN(value) || value < 0) {
-      return 0
-    }
-    if (value > 100000) {
-      return 100000
-    }
-    return Math.round(value) // 取整
-  }
+  const formatLargeNumber = formatRetirementAmount
 
   // 处理支出输入
   const handleExpenseInput = (event: Event, key: keyof typeof expenses) => {
@@ -192,17 +123,6 @@
     }
   }
 
-  // 验证并限制收入输入值（0-30万）
-  const validateIncomeInput = (value: number) => {
-    if (isNaN(value) || value < 0) {
-      return 0
-    }
-    if (value > 30) {
-      return 30
-    }
-    return Math.round(value * 10) / 10 // 保留1位小数
-  }
-
   // 处理收入输入
   const handleIncomeInput = (event: Event) => {
     const target = event.target as HTMLInputElement
@@ -239,17 +159,6 @@
         target.value = validated.toString()
       }, 0)
     }
-  }
-
-  // 验证并限制利率输入值（0-100%）
-  const validateRateInput = (value: number) => {
-    if (isNaN(value) || value < 0) {
-      return 0
-    }
-    if (value > 100) {
-      return 100
-    }
-    return Math.round(value * 10) / 10 // 保留1位小数
   }
 
   // 处理利率输入
