@@ -16,6 +16,13 @@
   --ui-focus-ring-shadow: rgba(143, 183, 255, 0.35);
 }
 
+html,
+body {
+  background-color: #161822;
+  color: #ffffff;
+  color-scheme: dark;
+}
+
 :where(
   button,
   [role='button'],

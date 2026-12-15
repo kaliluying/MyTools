@@ -12,8 +12,8 @@ import {
   validateExpenseInput,
   validateIncomeInput,
   validateRateInput,
-} from '@/modules/retirement-calculator/logic'
-import type { RetirementExpenses } from '@/modules/retirement-calculator/types'
+} from '@/modules/finance-planner/retirementLogic'
+import type { RetirementExpenses } from '@/modules/finance-planner/types'
 
 const createExpenses = (overrides: Partial<RetirementExpenses> = {}): RetirementExpenses => ({
   housing: 0,

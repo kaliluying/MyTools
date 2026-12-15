@@ -59,14 +59,14 @@ describe('tool-preferences storage', () => {
     recordRecentTool('qrcode')
     recordRecentTool('hash-calculator')
     recordRecentTool('diff-compare')
-    recordRecentTool('asset-allocation')
+    recordRecentTool('finance-planner')
     const latest = recordRecentTool('qrcode')
 
     expect(latest.pinnedToolIds).toEqual(['qrcode'])
     expect(latest.recentToolIds).toHaveLength(MAX_RECENT_TOOLS)
     expect(latest.recentToolIds).toEqual([
       'qrcode',
-      'asset-allocation',
+      'finance-planner',
       'diff-compare',
       'hash-calculator',
     ])

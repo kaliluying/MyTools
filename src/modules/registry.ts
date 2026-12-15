@@ -1,8 +1,4 @@
-export type ModuleId =
-  | 'health-calculator'
-  | 'asset-allocation'
-  | 'retirement-calculator'
-  | 'tool-preferences'
+export type ModuleId = 'health-calculator' | 'finance-planner' | 'tool-preferences'
 
 export interface ModuleDefinition {
   id: ModuleId
@@ -18,16 +14,10 @@ export const moduleRegistry: Record<ModuleId, ModuleDefinition> = {
     storageKey: 'module:health-calculator',
     schemaVersion: 2,
   },
-  'asset-allocation': {
-    id: 'asset-allocation',
-    name: '资产分配',
-    storageKey: 'module:asset-allocation',
-    schemaVersion: 1,
-  },
-  'retirement-calculator': {
-    id: 'retirement-calculator',
-    name: '退休计算器',
-    storageKey: 'module:retirement-calculator',
+  'finance-planner': {
+    id: 'finance-planner',
+    name: '财务规划',
+    storageKey: 'module:finance-planner',
     schemaVersion: 1,
   },
   'tool-preferences': {

@@ -20,7 +20,7 @@ export const toolCategories: ToolCategoryDefinition[] = [
   { id: 'utility', name: '效率工具' },
   { id: 'finance', name: '财务规划' },
   { id: 'health', name: '健康管理' },
-  { id: 'media', name: '影音娱乐' },
+  { id: 'media', name: '影音图像' },
 ]
 
 /**
@@ -28,20 +28,20 @@ export const toolCategories: ToolCategoryDefinition[] = [
  * 描述每个工具的基本信息
  */
 export interface ToolDefinition {
-  id: string                                      // 工具唯一标识符（用于URL路由）
-  name: string                                    // 工具显示名称
-  description: string                             // 工具简短描述
-  icon: string                                    // 工具图标（emoji）
-  category: ToolCategory                          // 工具分类
-  keywords: string[]                              // 检索关键词
-  loader: () => Promise<{ default: Component }>  // 组件异步加载函数（实现代码分割）
-  moduleId?: ModuleId                             // 可选：模块化存储注册ID
+  id: string // 工具唯一标识符（用于URL路由）
+  name: string // 工具显示名称
+  description: string // 工具简短描述
+  icon: string // 工具图标（emoji）
+  category: ToolCategory // 工具分类
+  keywords: string[] // 检索关键词
+  loader: () => Promise<{ default: Component }> // 组件异步加载函数（实现代码分割）
+  moduleId?: ModuleId // 可选：模块化存储注册ID
 }
 
 /**
  * 工具列表
  * 所有可用工具的配置数组
- * 
+ *
  * 说明：
  * - loader使用动态import实现按需加载，减少首屏加载时间
  * - 只有用户打开某个工具时，才会加载对应的组件代码
@@ -49,12 +49,44 @@ export interface ToolDefinition {
 export const tools: ToolDefinition[] = [
   {
     id: 'ffmpeg',
-    name: '视频音频合并',
-    description: '使用 FFmpeg 将视频和音频文件合并',
+    name: '音视频处理',
+    description: '使用 FFmpeg 进行音视频合并、从视频提取音频与自动压缩视频',
     icon: '🎬',
     category: 'media',
-    keywords: ['ffmpeg', '视频', '音频', '合并', 'wasm', 'mp4', '转码'],
+    keywords: [
+      'ffmpeg',
+      '视频',
+      '音频',
+      '合并',
+      '提取音频',
+      '视频压缩',
+      '压缩',
+      'wasm',
+      'mp4',
+      'mp3',
+      '转码',
+    ],
     loader: () => import('@/components/FFmpegTool.vue'),
+  },
+  {
+    id: 'image-processor',
+    name: '图片处理',
+    description: '本地压缩图片到指定大小、调整尺寸与转换格式（WebP / JPEG / PNG）',
+    icon: '🖼️',
+    category: 'media',
+    keywords: [
+      '图片',
+      '压缩',
+      '指定大小',
+      '体积',
+      '缩放',
+      '尺寸',
+      'webp',
+      'jpeg',
+      'png',
+      '格式转换',
+    ],
+    loader: () => import('@/components/ImageTool.vue'),
   },
   {
     id: 'pingpong',
@@ -102,24 +134,27 @@ export const tools: ToolDefinition[] = [
     loader: () => import('@/components/QRCodeTool.vue'),
   },
   {
-    id: 'retirement-calculator',
-    name: '退休计算器',
-    description: 'FIRE 退休计算器，计算退休所需资金和达到目标所需时间',
+    id: 'finance-planner',
+    name: '财务规划',
+    description: '整合资金预算分配与 FIRE 退休推演，支持月度收支与退休目标一键联动',
     icon: '💰',
     category: 'finance',
-    keywords: ['fire', '退休', '理财', '复利', '提取率', '储蓄'],
-    moduleId: 'retirement-calculator',
-    loader: () => import('@/components/RetirementCalculator.vue'),
-  },
-  {
-    id: 'asset-allocation',
-    name: '资产分配',
-    description: '根据财富管理规则计算资产分配方案',
-    icon: '📊',
-    category: 'finance',
-    keywords: ['资产', '分配', '预算', '理财', '月付', '年付'],
-    moduleId: 'asset-allocation',
-    loader: () => import('@/components/AssetAllocation.vue'),
+    keywords: [
+      '财务',
+      '理财',
+      '资产',
+      '分配',
+      '预算',
+      '月付',
+      '年付',
+      'fire',
+      '退休',
+      '复利',
+      '提取率',
+      '储蓄',
+    ],
+    moduleId: 'finance-planner',
+    loader: () => import('@/components/FinancePlannerTool.vue'),
   },
   {
     id: 'health-calculator',

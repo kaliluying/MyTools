@@ -1,10 +1,14 @@
-import { loadAssetAllocationStorage, saveAssetAllocationStorage } from '@/modules/asset-allocation/storage'
-import type { AssetAllocationStorageData } from '@/modules/asset-allocation/types'
+import {
+  loadFinancePlannerStorage,
+  saveFinancePlannerStorage,
+} from '@/modules/finance-planner/storage'
+import type { FinancePlannerStorageData } from '@/modules/finance-planner/types'
 import { loadHealthStorage, saveHealthStorage } from '@/modules/health-calculator/storage'
 import type { HealthStorageData } from '@/modules/health-calculator/types'
-import { loadRetirementStorage, saveRetirementStorage } from '@/modules/retirement-calculator/storage'
-import type { RetirementStorageData } from '@/modules/retirement-calculator/types'
-import { loadToolPreferencesStorage, saveToolPreferencesStorage } from '@/modules/tool-preferences/storage'
+import {
+  loadToolPreferencesStorage,
+  saveToolPreferencesStorage,
+} from '@/modules/tool-preferences/storage'
 import type { ToolPreferencesStorageData } from '@/modules/tool-preferences/types'
 import type { ModuleId } from '@/modules/registry'
 import { getModuleDefinition } from '@/modules/registry'
@@ -17,7 +21,7 @@ interface ModuleBackupItem {
 
 export interface ModulesBackupPayload {
   app: 'mytools'
-  version: 1
+  version: 2
   createdAt: string
   modules: ModuleBackupItem[]
 }
@@ -31,7 +35,7 @@ const isModulesBackupPayload = (value: unknown): value is ModulesBackupPayload =
     return false
   }
 
-  if (value.app !== 'mytools' || value.version !== 1 || !Array.isArray(value.modules)) {
+  if (value.app !== 'mytools' || value.version !== 2 || !Array.isArray(value.modules)) {
     return false
   }
 
@@ -42,8 +46,7 @@ const isModulesBackupPayload = (value: unknown): value is ModulesBackupPayload =
 
     return (
       (moduleItem.moduleId === 'health-calculator' ||
-        moduleItem.moduleId === 'asset-allocation' ||
-        moduleItem.moduleId === 'retirement-calculator' ||
+        moduleItem.moduleId === 'finance-planner' ||
         moduleItem.moduleId === 'tool-preferences') &&
       typeof moduleItem.schemaVersion === 'number' &&
       Object.prototype.hasOwnProperty.call(moduleItem, 'data')
@@ -51,7 +54,9 @@ const isModulesBackupPayload = (value: unknown): value is ModulesBackupPayload =
   })
 }
 
-const isHealthData = (value: unknown): value is {
+const isHealthData = (
+  value: unknown
+): value is {
   formState: {
     gender: 'male' | 'female'
     age: number
@@ -81,12 +86,7 @@ const isHealthData = (value: unknown): value is {
   )
 }
 
-const isAssetData = (value: unknown): value is {
-  totalAmount: number
-  categories: unknown[]
-  categoryNextId: number
-  subCategoryNextId: number
-} => {
+const isAssetData = (value: unknown): boolean => {
   if (!isRecord(value)) {
     return false
   }
@@ -99,20 +99,7 @@ const isAssetData = (value: unknown): value is {
   )
 }
 
-const isRetirementData = (value: unknown): value is {
-  expenses: {
-    housing: number
-    food: number
-    daily: number
-    medical: number
-    transport: number
-    electronic: number
-    subscription: number
-  }
-  returnRate: number
-  withdrawalRate: number
-  annualIncome: number
-} => {
+const isRetirementData = (value: unknown): boolean => {
   if (!isRecord(value) || !isRecord(value.expenses)) {
     return false
   }
@@ -131,6 +118,14 @@ const isRetirementData = (value: unknown): value is {
     typeof value.withdrawalRate === 'number' &&
     typeof value.annualIncome === 'number'
   )
+}
+
+const isFinancePlannerData = (value: unknown): value is FinancePlannerStorageData => {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return isAssetData(value.allocation) && isRetirementData(value.retirement)
 }
 
 const isStringArray = (value: unknown): value is string[] => {
@@ -152,13 +147,12 @@ const isToolPreferencesData = (
 
 export const createModulesBackupPayload = (): ModulesBackupPayload => {
   const healthDefinition = getModuleDefinition('health-calculator')
-  const assetDefinition = getModuleDefinition('asset-allocation')
-  const retirementDefinition = getModuleDefinition('retirement-calculator')
+  const financeDefinition = getModuleDefinition('finance-planner')
   const preferencesDefinition = getModuleDefinition('tool-preferences')
 
   return {
     app: 'mytools',
-    version: 1,
+    version: 2,
     createdAt: new Date().toISOString(),
     modules: [
       {
@@ -167,14 +161,9 @@ export const createModulesBackupPayload = (): ModulesBackupPayload => {
         data: loadHealthStorage(),
       },
       {
-        moduleId: 'asset-allocation',
-        schemaVersion: assetDefinition.schemaVersion,
-        data: loadAssetAllocationStorage(),
-      },
-      {
-        moduleId: 'retirement-calculator',
-        schemaVersion: retirementDefinition.schemaVersion,
-        data: loadRetirementStorage(),
+        moduleId: 'finance-planner',
+        schemaVersion: financeDefinition.schemaVersion,
+        data: loadFinancePlannerStorage(),
       },
       {
         moduleId: 'tool-preferences',
@@ -199,19 +188,11 @@ export const importModulesBackupPayload = (payload: unknown): void => {
       return
     }
 
-    if (moduleItem.moduleId === 'asset-allocation') {
-      if (!isAssetData(moduleItem.data)) {
-        throw new Error('资产模块数据格式无效')
+    if (moduleItem.moduleId === 'finance-planner') {
+      if (!isFinancePlannerData(moduleItem.data)) {
+        throw new Error('财务规划模块数据格式无效')
       }
-      saveAssetAllocationStorage(moduleItem.data as AssetAllocationStorageData)
-      return
-    }
-
-    if (moduleItem.moduleId === 'retirement-calculator') {
-      if (!isRetirementData(moduleItem.data)) {
-        throw new Error('退休模块数据格式无效')
-      }
-      saveRetirementStorage(moduleItem.data as RetirementStorageData)
+      saveFinancePlannerStorage(moduleItem.data)
       return
     }
 

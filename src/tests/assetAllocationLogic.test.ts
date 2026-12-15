@@ -8,11 +8,14 @@ import {
   clampNonNegative,
   clampPercentage,
   formatAssetAmount,
-} from '@/modules/asset-allocation/logic'
-import { loadAssetAllocationStorage } from '@/modules/asset-allocation/storage'
+} from '@/modules/finance-planner/allocationLogic'
+import {
+  loadFinancePlannerStorage,
+  saveFinancePlannerStorage,
+} from '@/modules/finance-planner/storage'
 import type { Category } from '@/types/asset'
 
-describe('asset-allocation logic', () => {
+describe('finance-planner allocation logic and storage', () => {
   beforeEach(() => {
     localStorage.clear()
   })
@@ -94,23 +97,18 @@ describe('asset-allocation logic', () => {
     expect(formatAssetAmount(-500)).toBe('-500.00 元')
   })
 
-  it('migrates legacy localStorage data automatically on load', () => {
-    localStorage.setItem(
-      'asset-allocation-data',
-      JSON.stringify({
-        totalAmount: 50000,
-        categories: [
-          { id: 1, name: '储蓄', percentage: 100, color: '#667eea', children: [] },
-        ],
-        categoryNextId: 2,
-        subCategoryNextId: 1,
-      })
-    )
+  it('saves and loads finance-planner storage cleanly', () => {
+    const initial = loadFinancePlannerStorage()
+    expect(initial.allocation.totalAmount).toBe(0)
+    expect(initial.retirement.annualIncome).toBe(0)
 
-    const loaded = loadAssetAllocationStorage()
-    expect(loaded.totalAmount).toBe(50000)
-    expect(loaded.categories).toHaveLength(1)
-    expect(localStorage.getItem('asset-allocation-data')).toBeNull()
-    expect(localStorage.getItem('module:asset-allocation')).toBeTruthy()
+    initial.allocation.totalAmount = 50000
+    initial.retirement.annualIncome = 20
+    saveFinancePlannerStorage(initial)
+
+    const loaded = loadFinancePlannerStorage()
+    expect(loaded.allocation.totalAmount).toBe(50000)
+    expect(loaded.retirement.annualIncome).toBe(20)
+    expect(localStorage.getItem('module:finance-planner')).toBeTruthy()
   })
 })

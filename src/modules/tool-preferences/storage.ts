@@ -72,10 +72,14 @@ export const saveToolPreferencesStorage = (data: ToolPreferencesStorageData): vo
 
 export const togglePinnedTool = (toolId: string): ToolPreferencesStorageData => {
   const current = loadToolPreferencesStorage()
-  const exists = current.pinnedToolIds.includes(toolId)
+  const trimmed = toolId.trim()
+  if (!trimmed) {
+    return current
+  }
+  const exists = current.pinnedToolIds.includes(trimmed)
   const pinnedToolIds = exists
-    ? current.pinnedToolIds.filter((id) => id !== toolId)
-    : [toolId, ...current.pinnedToolIds]
+    ? current.pinnedToolIds.filter((id) => id !== trimmed)
+    : [trimmed, ...current.pinnedToolIds]
 
   const updated: ToolPreferencesStorageData = {
     pinnedToolIds,
