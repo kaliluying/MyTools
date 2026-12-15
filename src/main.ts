@@ -5,8 +5,6 @@
 
 // 从Vue核心库导入创建应用的函数
 import { createApp } from 'vue'
-// 导入Pinia状态管理库的创建函数
-import { createPinia } from 'pinia'
 // 导入Naive UI按需创建函数及实际使用的组件
 import {
   create,
@@ -80,8 +78,6 @@ const naive = create({
 // 创建Vue应用实例，App是根组件
 const app = createApp(App)
 
-// 使用Pinia状态管理（类似Vuex，用于组件间共享数据）
-app.use(createPinia())
 // 使用Vue Router路由（用于页面跳转）
 app.use(router)
 // 使用Naive UI组件库（提供按钮、卡片等UI组件）

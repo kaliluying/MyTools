@@ -27,7 +27,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'vscode',
     name: 'Visual Studio Code',
-    icon: getIcon('vscode.png'),
+    icon: getIcon('vscode.webp'),
     description: '轻量级但功能强大的代码编辑器',
     fullDescription:
       'Visual Studio Code 是微软开发的免费开源代码编辑器，支持多种编程语言，拥有丰富的插件生态系统，内置 Git 集成、智能代码补全和调试功能。',
@@ -92,7 +92,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'obs',
     name: 'OBS Studio',
-    icon: getIcon('obs.png'),
+    icon: getIcon('obs.webp'),
     description: '免费开源的录屏和直播软件',
     fullDescription:
       'OBS Studio 是一款专业的视频录制和直播软件，支持多场景切换、音视频混合、实时特效等功能。完全免费且开源，被广泛用于游戏直播和视频制作。',
@@ -157,7 +157,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'game',
     name: 'Game Cheats Manager',
-    icon: getIcon('GameManager.png'),
+    icon: getIcon('GameManager.webp'),
     description: '管理单机游戏修改器',
     fullDescription:
       'Game Cheats Manager 为玩家提供了一个高效管理单机游戏修改器的一站式解决方案。它允许用户在一个便捷的位置浏览、下载和管理所有修改器。每个修改器，通常是一个独立的可执行文件，都可以通过应用程序直接启动或删除，从而简化您的游戏体验。',
@@ -170,7 +170,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'geek',
     name: 'Geek',
-    icon: getIcon('geek.png'),
+    icon: getIcon('geek.webp'),
     description: '卸载器',
     fullDescription: 'Geek Uninstaller 会在卸载后进行深度快速扫描，并清除所有残留文件。',
     category: ['system'],
@@ -182,7 +182,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'hiBitUninstaller',
     name: 'HiBit Uninstaller',
-    icon: getIcon('hiBitUninstaller.png'),
+    icon: getIcon('hiBitUninstaller.webp'),
     description: '高效的软件卸载与系统清理工具',
     fullDescription:
       'HiBit Uninstaller 是一款免费的系统工具，支持彻底卸载软件、清理残留文件和注册表项，还具备批量卸载、强制卸载及系统垃圾清理功能，帮助优化系统性能、释放磁盘空间。',
@@ -234,7 +234,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'pixPin',
     name: 'PixPin',
-    icon: getIcon('pixPin.png'),
+    icon: getIcon('pixPin.webp'),
     description: '全能截图录屏与OCR工具',
     fullDescription:
       'PixPin 是一款免费无广告的全能屏幕处理工具，支持 Windows 和 macOS 双系统，整合截图、双向长截图、贴图置顶、OCR 离线文字识别、GIF/MP4 录屏、丰富标注等功能。具备智能窗口识别、自定义选区、边录边标、自动保存等特性，可满足办公学习、教程制作、自媒体创作等多场景需求，操作简洁且不占用过多系统资源。',
@@ -260,7 +260,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'windhawk',
     name: 'Windhawk',
-    icon: getIcon('windhawk.png'),
+    icon: getIcon('windhawk.webp'),
     description: 'Windows 功能自定义与优化工具',
     fullDescription:
       'Windhawk 是一款免费开源的 Windows 系统增强工具，支持通过安装脚本（修改器）自定义系统功能、优化界面体验、修复系统问题，涵盖任务栏美化、窗口管理、右键菜单定制、性能调整等场景，兼容 Windows 10/11 系统，脚本可自由安装卸载，无需复杂配置即可个性化改造系统。',
@@ -273,7 +273,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'wizTree',
     name: 'WizTree',
-    icon: getIcon('wizTree.png'),
+    icon: getIcon('wizTree.webp'),
     description: '高速磁盘空间分析工具',
     fullDescription:
       'WizTree 是一款免费高效的磁盘空间分析软件，支持 Windows 系统，采用 MFT 扫描技术，能瞬间扫描磁盘并可视化展示文件/文件夹占用空间，以树形结构和条形图呈现占用情况，支持按大小、类型排序，快速定位大文件和冗余数据，帮助高效清理磁盘、释放存储空间。',
@@ -286,7 +286,7 @@ export const staticSoftwareList: SoftwareItem[] = [
   {
     id: 'sublimeText',
     name: 'Sublime Text',
-    icon: getIcon('sublimeText.png'),
+    icon: getIcon('sublimeText.webp'),
     description: '轻量高速的跨平台代码编辑器',
     fullDescription:
       'Sublime Text 是一款广受开发者喜爱的跨平台代码编辑器，支持 Windows、macOS、Linux 系统，以启动快速、运行流畅、功能强大著称。具备语法高亮、代码补全、多光标编辑、正则表达式搜索、自定义快捷键等核心功能，同时支持海量插件扩展（通过 Package Control），可适配各类编程语言开发需求，兼顾轻量性与扩展性，适合代码编写、文本编辑、脚本开发等多场景使用。',

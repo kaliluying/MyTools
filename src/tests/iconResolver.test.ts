@@ -9,8 +9,8 @@ describe('resolveIcon', () => {
   })
 
   it('resolves filename and source path to bundled icon asset', () => {
-    const byName = resolveIcon('vscode.png')
-    const byPath = resolveIcon('/src/assets/icons/vscode.png')
+    const byName = resolveIcon('vscode.webp')
+    const byPath = resolveIcon('/src/assets/icons/vscode.webp')
 
     expect(byName).toBeTruthy()
     expect(byPath).toBe(byName)
