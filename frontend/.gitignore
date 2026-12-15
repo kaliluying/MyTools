@@ -33,3 +33,8 @@ coverage
 
 
 dist.zip
+
+# Keep embed placeholder; real dist is generated
+!dist/
+dist/*
+!dist/.gitkeep
