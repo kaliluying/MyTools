@@ -8,6 +8,23 @@ import { createRouter, createWebHistory } from 'vue-router'
 // 导入页面组件
 import ToolsHome from '@/views/ToolsHome.vue'
 import ToolDetail from '@/views/ToolDetail.vue'
+import { getToolById } from '@/data/tools'
+import { recordRecentTool } from '@/modules/tool-preferences/storage'
+
+const DEFAULT_TITLE = '我的工具集 - 实用的在线工具集合'
+
+export const resolveDocumentTitle = (
+  routeName: string | symbol | null | undefined,
+  toolId?: string
+): string => {
+  if (routeName === 'tool-detail' && toolId) {
+    const tool = getToolById(toolId)
+    if (tool) {
+      return `${tool.name} - 我的工具集`
+    }
+  }
+  return DEFAULT_TITLE
+}
 
 // 创建路由实例
 const router = createRouter({
@@ -33,6 +50,16 @@ const router = createRouter({
       redirect: '/', // 重定向到首页
     },
   ],
+})
+
+router.afterEach((to) => {
+  const toolId = typeof to.params.id === 'string' ? to.params.id : undefined
+  if (typeof document !== 'undefined') {
+    document.title = resolveDocumentTitle(to.name, toolId)
+  }
+  if (to.name === 'tool-detail' && toolId && getToolById(toolId)) {
+    recordRecentTool(toolId)
+  }
 })
 
 // 导出路由实例供main.ts使用

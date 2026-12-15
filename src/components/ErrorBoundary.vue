@@ -4,8 +4,10 @@
  * 捕获子组件中的 JavaScript 错误，显示友好的错误提示
  */
 
-import { ref, onErrorCaptured } from 'vue'
+import { ref, onErrorCaptured, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
+const route = useRoute()
 const error = ref<Error | null>(null)
 const errorMessage = ref('')
 
@@ -22,6 +24,15 @@ const resetError = () => {
   error.value = null
   errorMessage.value = ''
 }
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (error.value) {
+      resetError()
+    }
+  }
+)
 </script>
 
 <template>

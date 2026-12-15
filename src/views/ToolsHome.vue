@@ -1,57 +1,142 @@
 <script setup lang="ts">
   /**
    * 工具首页组件
-   * 显示所有可用工具的卡片列表
-   * 包含入场动画和交互动画效果
+   * 显示所有可用工具的卡片列表，支持关键词检索、分类筛选、收藏置顶与最近使用快捷入口
    */
-  import { onMounted, ref } from 'vue'
+  import { computed, onMounted, onUnmounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
   import { animate, stagger } from 'animejs'
-  import { tools } from '@/data/tools'
+  import {
+    getToolById,
+    toolCategories,
+    tools,
+    type ToolCategoryFilter,
+    type ToolDefinition,
+  } from '@/data/tools'
+  import {
+    loadToolPreferencesStorage,
+    togglePinnedTool,
+  } from '@/modules/tool-preferences/storage'
+  import type { ToolPreferencesStorageData } from '@/modules/tool-preferences/types'
   import { prefersReducedMotion } from '@/utils/motion'
 
   const router = useRouter()
-  // 卡片DOM引用数组
   const cardRefs = ref<(HTMLElement | null)[]>([])
-  // 图标DOM引用数组
   const iconRefs = ref<(HTMLElement | null)[]>([])
+  const searchInputRef = ref<{ focus: () => void; blur: () => void } | null>(null)
+  const searchContainerRef = ref<HTMLElement | null>(null)
 
-  /**
-   * 打开工具详情页
-   * @param id - 工具ID
-   */
+  const searchQuery = ref('')
+  const activeCategory = ref<ToolCategoryFilter>('all')
+  const preferences = ref<ToolPreferencesStorageData>(loadToolPreferencesStorage())
+
+  const pinnedSet = computed(() => new Set(preferences.value.pinnedToolIds))
+
+  const recentTools = computed<ToolDefinition[]>(() => {
+    return preferences.value.recentToolIds
+      .map((id) => getToolById(id))
+      .filter((item): item is ToolDefinition => Boolean(item))
+  })
+
+  const showRecentStrip = computed(() => {
+    return (
+      !searchQuery.value.trim() &&
+      activeCategory.value === 'all' &&
+      recentTools.value.length > 0
+    )
+  })
+
+  const filteredTools = computed<ToolDefinition[]>(() => {
+    const query = searchQuery.value.trim().toLowerCase()
+
+    const matched = tools.filter((tool) => {
+      if (activeCategory.value === 'pinned' && !pinnedSet.value.has(tool.id)) {
+        return false
+      }
+      if (
+        activeCategory.value !== 'all' &&
+        activeCategory.value !== 'pinned' &&
+        tool.category !== activeCategory.value
+      ) {
+        return false
+      }
+
+      if (!query) {
+        return true
+      }
+
+      return (
+        tool.name.toLowerCase().includes(query) ||
+        tool.description.toLowerCase().includes(query) ||
+        tool.keywords.some((keyword) => keyword.toLowerCase().includes(query))
+      )
+    })
+
+    return [...matched].sort((a, b) => {
+      const aPinned = pinnedSet.value.has(a.id) ? 0 : 1
+      const bPinned = pinnedSet.value.has(b.id) ? 0 : 1
+      return aPinned - bPinned
+    })
+  })
+
+  const isPinned = (id: string) => pinnedSet.value.has(id)
+
+  const handleTogglePin = (id: string) => {
+    preferences.value = togglePinnedTool(id)
+  }
+
+  const resetFilters = () => {
+    searchQuery.value = ''
+    activeCategory.value = 'all'
+  }
+
   const openTool = (id: string) => {
     router.push({ name: 'tool-detail', params: { id } })
   }
 
-  /**
-   * 组件挂载时执行入场动画
-   * 卡片和图标按顺序依次出现
-   */
+  const handleGlobalKeydown = (e: KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault()
+      searchInputRef.value?.focus()
+      return
+    }
+
+    if (e.key === 'Escape') {
+      const activeEl = document.activeElement
+      const isSearchFocused = Boolean(
+        activeEl && searchContainerRef.value?.contains(activeEl)
+      )
+      if (isSearchFocused || searchQuery.value) {
+        searchQuery.value = ''
+        searchInputRef.value?.blur()
+      }
+    }
+  }
+
   onMounted(() => {
+    window.addEventListener('keydown', handleGlobalKeydown)
+
     if (prefersReducedMotion()) return
 
-    // 卡片入场动画 - 3D效果 + 弹性缓动
     const validRefs = cardRefs.value.filter(Boolean) as HTMLElement[]
     if (validRefs.length > 0) {
       animate(validRefs, {
         opacity: [0, 1],
         translateY: [60, 0],
         scale: [0.7, 1],
-        rotateY: [-15, 0],  // Y轴旋转效果
+        rotateY: [-15, 0],
         duration: 1000,
-        delay: stagger(120, { start: 300 }),  // 错开120ms依次出现
-        ease: 'easeOutElastic(1, .6)',  // 弹性缓动
+        delay: stagger(120, { start: 300 }),
+        ease: 'easeOutElastic(1, .6)',
       })
     }
 
-    // 图标动画 - 旋转弹入
     const validIconRefs = iconRefs.value.filter(Boolean) as HTMLElement[]
     if (validIconRefs.length > 0) {
       animate(validIconRefs, {
         opacity: [0, 1],
         scale: [0, 1],
-        rotate: [-180, 0],  // 旋转180度
+        rotate: [-180, 0],
         duration: 400,
         delay: stagger(50, { start: 200 }),
         ease: 'easeOutElastic(1, .6)',
@@ -59,16 +144,15 @@
     }
   })
 
-  /**
-   * 处理卡片悬停事件
-   * @param e - 鼠标事件
-   */
+  onUnmounted(() => {
+    window.removeEventListener('keydown', handleGlobalKeydown)
+  })
+
   const handleCardMouseEnter = (e: MouseEvent) => {
     if (prefersReducedMotion()) return
     const card = e.currentTarget as HTMLElement
     const icon = card.querySelector('.tool-icon') as HTMLElement
 
-    // 卡片悬停动画 - 增强版
     animate(card, {
       scale: 1.05,
       translateY: -12,
@@ -77,7 +161,6 @@
       ease: 'easeOutQuad',
     })
 
-    // 图标悬停动画
     if (icon) {
       animate(icon, {
         scale: 1.15,
@@ -88,16 +171,11 @@
     }
   }
 
-  /**
-   * 处理卡片离开事件
-   * @param e - 鼠标事件
-   */
   const handleCardMouseLeave = (e: MouseEvent) => {
     if (prefersReducedMotion()) return
     const card = e.currentTarget as HTMLElement
     const icon = card.querySelector('.tool-icon') as HTMLElement
 
-    // 卡片离开动画
     animate(card, {
       scale: 1,
       translateY: 0,
@@ -106,7 +184,6 @@
       ease: 'easeOutQuad',
     })
 
-    // 图标恢复动画
     if (icon) {
       animate(icon, {
         scale: 1,
@@ -117,9 +194,6 @@
     }
   }
 
-  /**
-   * 触发卡片点击反馈后打开工具
-   */
   const triggerCardOpen = (target: HTMLElement, id: string) => {
     if (prefersReducedMotion()) {
       openTool(id)
@@ -135,20 +209,11 @@
     })
   }
 
-  /**
-   * 处理卡片点击事件
-   * 添加点击反馈动画后跳转
-   * @param e - 点击事件
-   * @param id - 工具ID
-   */
   const handleCardClick = (e: Event, id: string) => {
     const target = e.currentTarget as HTMLElement
     triggerCardOpen(target, id)
   }
 
-  /**
-   * 键盘触发卡片点击（可访问性）
-   */
   const handleCardKeydown = (e: KeyboardEvent, id: string) => {
     if (e.key !== 'Enter' && e.key !== ' ') {
       return
@@ -162,14 +227,105 @@
 
 <template>
   <div class="tools-home">
-    <n-grid :cols="'1 s:2 m:3'" :x-gap="20" :y-gap="20" responsive="screen">
-      <n-grid-item v-for="(tool, index) in tools" :key="tool.id"
-        :ref="(el: any) => { if (el) cardRefs[index] = el as HTMLElement }">
-        <n-card class="tool-card" hoverable role="button" tabindex="0" :aria-label="`打开${tool.name}`"
-          @click="handleCardClick($event, tool.id)" @keydown="handleCardKeydown($event, tool.id)"
-          @mouseenter="handleCardMouseEnter" @mouseleave="handleCardMouseLeave">
+    <div class="tools-toolbar">
+      <div ref="searchContainerRef" class="tools-search">
+        <n-input
+          ref="searchInputRef"
+          v-model:value="searchQuery"
+          clearable
+          placeholder="搜索工具名称、描述或关键词（⌘K / Ctrl+K）"
+          aria-label="搜索工具"
+        />
+      </div>
+
+      <div class="category-filters" role="group" aria-label="工具分类筛选">
+        <n-button
+          v-for="cat in toolCategories"
+          :key="cat.id"
+          size="small"
+          :type="activeCategory === cat.id ? 'primary' : 'default'"
+          :secondary="activeCategory !== cat.id"
+          class="category-filter-btn"
+          @click="activeCategory = cat.id"
+        >
+          {{ cat.name }}
+        </n-button>
+      </div>
+    </div>
+
+    <div v-if="showRecentStrip" class="recent-strip" aria-label="最近使用">
+      <n-text depth="3" class="recent-label">最近使用：</n-text>
+      <n-space :size="8" wrap>
+        <n-tag
+          v-for="recent in recentTools"
+          :key="recent.id"
+          round
+          clickable
+          class="recent-chip"
+          @click="openTool(recent.id)"
+        >
+          {{ recent.icon }} {{ recent.name }}
+        </n-tag>
+      </n-space>
+    </div>
+
+    <div v-if="filteredTools.length === 0" class="tools-empty">
+      <n-empty
+        :description="
+          activeCategory === 'pinned'
+            ? '还没有收藏的工具，点击卡片右上角 ☆ 即可收藏置顶'
+            : '没有匹配的工具'
+        "
+      >
+        <template #extra>
+          <n-button secondary @click="resetFilters">重置筛选</n-button>
+        </template>
+      </n-empty>
+    </div>
+
+    <n-grid v-else :cols="'1 s:2 m:3'" :x-gap="20" :y-gap="20" responsive="screen">
+      <n-grid-item
+        v-for="(tool, index) in filteredTools"
+        :key="tool.id"
+        :ref="
+          (el: any) => {
+            if (el) cardRefs[index] = el as HTMLElement
+          }
+        "
+      >
+        <n-card
+          class="tool-card"
+          hoverable
+          role="button"
+          tabindex="0"
+          :aria-label="`打开${tool.name}`"
+          @click="handleCardClick($event, tool.id)"
+          @keydown="handleCardKeydown($event, tool.id)"
+          @mouseenter="handleCardMouseEnter"
+          @mouseleave="handleCardMouseLeave"
+        >
+          <button
+            type="button"
+            class="pin-btn"
+            :class="{ pinned: isPinned(tool.id) }"
+            :aria-label="isPinned(tool.id) ? `取消收藏${tool.name}` : `收藏${tool.name}`"
+            :aria-pressed="isPinned(tool.id)"
+            :title="isPinned(tool.id) ? '取消收藏' : '收藏并置顶'"
+            @click.stop="handleTogglePin(tool.id)"
+            @keydown.stop
+          >
+            {{ isPinned(tool.id) ? '★' : '☆' }}
+          </button>
+
           <div class="tool-content">
-            <div :ref="(el) => { if (el) iconRefs[index] = el as HTMLElement }" class="tool-icon">
+            <div
+              :ref="
+                (el) => {
+                  if (el) iconRefs[index] = el as HTMLElement
+                }
+              "
+              class="tool-icon"
+            >
               {{ tool.icon }}
             </div>
             <n-h3 class="tool-name">{{ tool.name }}</n-h3>
@@ -183,10 +339,75 @@
 
 <style scoped>
   .tools-home {
-    padding: 2.5rem 0 4rem;
+    padding: 2rem 0 4rem;
+  }
+
+  .tools-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--ui-radius-md);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: var(--ui-glass-bg);
+    border: 1px solid var(--ui-glass-border);
+    box-shadow: var(--ui-shadow-md);
+  }
+
+  .tools-search {
+    flex: 1 1 260px;
+    min-width: 220px;
+  }
+
+  .category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .recent-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-glass-header-bg);
+    border: 1px solid var(--ui-glass-border);
+  }
+
+  .recent-label {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .recent-chip {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .recent-chip:hover {
+    transform: translateY(-1px);
+  }
+
+  .tools-empty {
+    padding: 3.5rem 1.5rem;
+    border-radius: var(--ui-radius-lg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: var(--ui-glass-bg);
+    border: 1px solid var(--ui-glass-border);
+    box-shadow: var(--ui-shadow-md);
   }
 
   .tool-card {
+    position: relative;
     cursor: pointer;
     height: 100%;
     transition: all 0.3s ease;
@@ -207,6 +428,39 @@
 
   .tool-card:focus-visible {
     transform: translateY(-4px);
+  }
+
+  .pin-btn {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    z-index: 2;
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-glass-border);
+    border-radius: 999px;
+    background: var(--ui-glass-header-bg);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pin-btn:hover {
+    background: var(--ui-glass-bg-strong);
+    border-color: var(--ui-glass-border-strong);
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  .pin-btn.pinned {
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.14);
   }
 
   .tool-card :deep(.n-card) {

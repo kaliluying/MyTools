@@ -4,6 +4,8 @@ import { loadHealthStorage, saveHealthStorage } from '@/modules/health-calculato
 import type { HealthStorageData } from '@/modules/health-calculator/types'
 import { loadRetirementStorage, saveRetirementStorage } from '@/modules/retirement-calculator/storage'
 import type { RetirementStorageData } from '@/modules/retirement-calculator/types'
+import { loadToolPreferencesStorage, saveToolPreferencesStorage } from '@/modules/tool-preferences/storage'
+import type { ToolPreferencesStorageData } from '@/modules/tool-preferences/types'
 import type { ModuleId } from '@/modules/registry'
 import { getModuleDefinition } from '@/modules/registry'
 
@@ -41,7 +43,8 @@ const isModulesBackupPayload = (value: unknown): value is ModulesBackupPayload =
     return (
       (moduleItem.moduleId === 'health-calculator' ||
         moduleItem.moduleId === 'asset-allocation' ||
-        moduleItem.moduleId === 'retirement-calculator') &&
+        moduleItem.moduleId === 'retirement-calculator' ||
+        moduleItem.moduleId === 'tool-preferences') &&
       typeof moduleItem.schemaVersion === 'number' &&
       Object.prototype.hasOwnProperty.call(moduleItem, 'data')
     )
@@ -130,10 +133,28 @@ const isRetirementData = (value: unknown): value is {
   )
 }
 
+const isStringArray = (value: unknown): value is string[] => {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+const isToolPreferencesData = (
+  value: unknown
+): value is {
+  pinnedToolIds: string[]
+  recentToolIds: string[]
+} => {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return isStringArray(value.pinnedToolIds) && isStringArray(value.recentToolIds)
+}
+
 export const createModulesBackupPayload = (): ModulesBackupPayload => {
   const healthDefinition = getModuleDefinition('health-calculator')
   const assetDefinition = getModuleDefinition('asset-allocation')
   const retirementDefinition = getModuleDefinition('retirement-calculator')
+  const preferencesDefinition = getModuleDefinition('tool-preferences')
 
   return {
     app: 'mytools',
@@ -154,6 +175,11 @@ export const createModulesBackupPayload = (): ModulesBackupPayload => {
         moduleId: 'retirement-calculator',
         schemaVersion: retirementDefinition.schemaVersion,
         data: loadRetirementStorage(),
+      },
+      {
+        moduleId: 'tool-preferences',
+        schemaVersion: preferencesDefinition.schemaVersion,
+        data: loadToolPreferencesStorage(),
       },
     ],
   }
@@ -186,6 +212,14 @@ export const importModulesBackupPayload = (payload: unknown): void => {
         throw new Error('退休模块数据格式无效')
       }
       saveRetirementStorage(moduleItem.data as RetirementStorageData)
+      return
+    }
+
+    if (moduleItem.moduleId === 'tool-preferences') {
+      if (!isToolPreferencesData(moduleItem.data)) {
+        throw new Error('工具偏好数据格式无效')
+      }
+      saveToolPreferencesStorage(moduleItem.data as ToolPreferencesStorageData)
     }
   })
 }

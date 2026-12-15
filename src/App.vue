@@ -38,6 +38,7 @@
 
   // ===== 状态管理 =====
   const showChangelog = ref(false)  // 是否显示更新日志弹窗
+  const backupRevision = ref(0)     // 备份导入版本号（触发活动路由视图无刷新重载）
 
   // 使用计算属性缓存最新更新日志，避免模板中重复调用函数
   const latestChangelog = computed(() => getLatestChangelog())
@@ -122,7 +123,8 @@
     try {
       const text = await file.text()
       importModulesBackupPayload(JSON.parse(text))
-      getDiscreteMessage().success('导入成功，刷新页面后可看到最新数据')
+      backupRevision.value += 1
+      getDiscreteMessage().success('导入成功，数据已实时更新')
     } catch (error) {
       console.error('导入备份失败:', error)
       getDiscreteMessage().error('导入失败，请确认文件格式正确')
@@ -219,7 +221,9 @@
 
         <main ref="mainRef" class="main">
           <ErrorBoundary>
-            <RouterView />
+            <RouterView v-slot="{ Component }">
+              <component :is="Component" :key="backupRevision" />
+            </RouterView>
           </ErrorBoundary>
         </main>
 

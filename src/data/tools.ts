@@ -6,6 +6,23 @@
 import type { Component } from 'vue'
 import type { ModuleId } from '@/modules/registry'
 
+export type ToolCategory = 'utility' | 'finance' | 'health' | 'media'
+export type ToolCategoryFilter = 'all' | 'pinned' | ToolCategory
+
+export interface ToolCategoryDefinition {
+  id: ToolCategoryFilter
+  name: string
+}
+
+export const toolCategories: ToolCategoryDefinition[] = [
+  { id: 'all', name: '全部' },
+  { id: 'pinned', name: '已收藏' },
+  { id: 'utility', name: '效率工具' },
+  { id: 'finance', name: '财务规划' },
+  { id: 'health', name: '健康管理' },
+  { id: 'media', name: '影音娱乐' },
+]
+
 /**
  * 工具定义接口
  * 描述每个工具的基本信息
@@ -15,6 +32,8 @@ export interface ToolDefinition {
   name: string                                    // 工具显示名称
   description: string                             // 工具简短描述
   icon: string                                    // 工具图标（emoji）
+  category: ToolCategory                          // 工具分类
+  keywords: string[]                              // 检索关键词
   loader: () => Promise<{ default: Component }>  // 组件异步加载函数（实现代码分割）
   moduleId?: ModuleId                             // 可选：模块化存储注册ID
 }
@@ -33,6 +52,8 @@ export const tools: ToolDefinition[] = [
     name: '视频音频合并',
     description: '使用 FFmpeg 将视频和音频文件合并',
     icon: '🎬',
+    category: 'media',
+    keywords: ['ffmpeg', '视频', '音频', '合并', 'wasm', 'mp4', '转码'],
     loader: () => import('@/components/FFmpegTool.vue'),
   },
   {
@@ -40,6 +61,8 @@ export const tools: ToolDefinition[] = [
     name: '乒乓球计分',
     description: '用于乒乓球比赛的计分工具',
     icon: '🏓',
+    category: 'utility',
+    keywords: ['乒乓球', '计分', '比分', '比赛', '体育'],
     loader: () => import('@/components/PingPongScoringTool.vue'),
   },
   {
@@ -47,6 +70,8 @@ export const tools: ToolDefinition[] = [
     name: '软件下载链接',
     description: '常用软件的官方下载链接集合',
     icon: '📦',
+    category: 'utility',
+    keywords: ['软件', '下载', '官网', '安装包', '导航'],
     loader: () => import('@/components/SoftwareDownloadLinks.vue'),
   },
   {
@@ -54,6 +79,8 @@ export const tools: ToolDefinition[] = [
     name: 'Hash 计算器',
     description: '计算文本和文件的哈希值（SHA-1、SHA-256、SHA-384、SHA-512）',
     icon: '🔐',
+    category: 'utility',
+    keywords: ['hash', '哈希', 'sha1', 'sha256', 'sha384', 'sha512', '校验'],
     loader: () => import('@/components/HashCalculator.vue'),
   },
   {
@@ -61,6 +88,8 @@ export const tools: ToolDefinition[] = [
     name: '差异对比',
     description: '支持文本差异对比和文件差异对比',
     icon: '🧩',
+    category: 'utility',
+    keywords: ['diff', '对比', '文本', '文件', '差异', '比较'],
     loader: () => import('@/components/DiffCompareTool.vue'),
   },
   {
@@ -68,6 +97,8 @@ export const tools: ToolDefinition[] = [
     name: '二维码工具',
     description: '生成和解析二维码，支持文本、链接、手机号等多种内容',
     icon: '📱',
+    category: 'utility',
+    keywords: ['qrcode', '二维码', '扫码', '生成', '解析'],
     loader: () => import('@/components/QRCodeTool.vue'),
   },
   {
@@ -75,6 +106,8 @@ export const tools: ToolDefinition[] = [
     name: '退休计算器',
     description: 'FIRE 退休计算器，计算退休所需资金和达到目标所需时间',
     icon: '💰',
+    category: 'finance',
+    keywords: ['fire', '退休', '理财', '复利', '提取率', '储蓄'],
     moduleId: 'retirement-calculator',
     loader: () => import('@/components/RetirementCalculator.vue'),
   },
@@ -83,6 +116,8 @@ export const tools: ToolDefinition[] = [
     name: '资产分配',
     description: '根据财富管理规则计算资产分配方案',
     icon: '📊',
+    category: 'finance',
+    keywords: ['资产', '分配', '预算', '理财', '月付', '年付'],
     moduleId: 'asset-allocation',
     loader: () => import('@/components/AssetAllocation.vue'),
   },
@@ -91,6 +126,8 @@ export const tools: ToolDefinition[] = [
     name: '健康计算器',
     description: 'BMI、体脂率、卡路里需求等健康指标计算',
     icon: '💪',
+    category: 'health',
+    keywords: ['bmi', '体脂率', '卡路里', 'bmr', 'tdee', '饮水', '健康'],
     moduleId: 'health-calculator',
     loader: () => import('@/components/HealthCalculator.vue'),
   },
